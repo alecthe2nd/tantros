@@ -52,7 +52,7 @@ public class TantrosEnvironment {
 
             @Override
             public int minimapColor(Tile tile) {
-                return tempColor1.set(mapColor).lerp(itemDrop.color, 0.75f).abgr();
+                return itemDrop.color.abgr();
             }
         };
 
@@ -64,7 +64,7 @@ public class TantrosEnvironment {
 
             @Override
             public int minimapColor(Tile tile) {
-                return tempColor1.set(mapColor).lerp(itemDrop.color, 0.75f).abgr();
+                return itemDrop.color.abgr();
             }
         };
 
