@@ -273,6 +273,9 @@ public class TantrosTurret {
             scaledHealth = 180;
             rotateSpeed = 1.5f;
             researchCostMultiplier = 0.05f;
+
+            buildCostMultiplier = 4f/9f;
+
             buildTime = 60f * 9f;
             limitRange(12f);
         }};
