@@ -243,7 +243,9 @@ public class TantrosTechTree {
 
                 TechTree.node(TantrosPayload.smallFrameFabricator, Seq.with(patrolOutpost), ()-> {
                     TechTree.node(TantrosPayload.sealedPayloadConveyor, Seq.with(patrolOutpost), ()-> {
+                        TechTree.node(TantrosPayload.sealedPayloadRouter, Seq.with(patrolOutpost), ()-> {
 
+                        });
                     });
                     TechTree.node(TantrosPayload.smallBenthicAssembler, Seq.with(patrolOutpost), ()-> {
 
