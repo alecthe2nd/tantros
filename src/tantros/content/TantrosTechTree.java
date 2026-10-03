@@ -246,25 +246,26 @@ public class TantrosTechTree {
 
                     });
                     TechTree.node(TantrosPayload.smallBenthicAssembler, Seq.with(patrolOutpost), ()-> {
-                        TechTree.node(TantrosFrame.flakFrame, Seq.with(patrolOutpost), () -> {
-                            TechTree.node(TantrosUnitTypes.flak, Seq.with(patrolOutpost), () -> {
-                                TechTree.node(TantrosFrame.sherdFrame, Seq.with(never, silicon), () -> {
-                                    TechTree.node(TantrosUnitTypes.sherd, Seq.with(never, silicon), () -> {
-                                        TechTree.node(TantrosFrame.fractoidFrame, Seq.with(never, silicon), () -> {
-                                            TechTree.node(TantrosUnitTypes.fractoid, Seq.with(never, silicon), () -> {
 
-                                            });
+                    });
+                    TechTree.node(TantrosFrame.flakFrame, Seq.with(patrolOutpost), () -> {
+                        TechTree.node(TantrosUnitTypes.flak, Seq.with(patrolOutpost), () -> {
+                            TechTree.node(TantrosFrame.sherdFrame, Seq.with(never, silicon), () -> {
+                                TechTree.node(TantrosUnitTypes.sherd, Seq.with(never, silicon), () -> {
+                                    TechTree.node(TantrosFrame.fractoidFrame, Seq.with(never, silicon), () -> {
+                                        TechTree.node(TantrosUnitTypes.fractoid, Seq.with(never, silicon), () -> {
+
                                         });
                                     });
                                 });
-                                TechTree.node(TantrosFrame.roachFrame, Seq.with(never, silicon), () -> {
-                                    TechTree.node(TantrosUnitTypes.roach, Seq.with(never, silicon), () -> {
-                                        TechTree.node(TantrosFrame.infestFrame, Seq.with(never, silicon), () -> {
-                                            TechTree.node(TantrosUnitTypes.infest, Seq.with(never, silicon), () -> {
-                                                TechTree.node(TantrosFrame.invadeFrame, Seq.with(never, silicon), () -> {
-                                                    TechTree.node(TantrosUnitTypes.invade, Seq.with(never, silicon), () -> {
+                            });
+                            TechTree.node(TantrosFrame.roachFrame, Seq.with(never, silicon), () -> {
+                                TechTree.node(TantrosUnitTypes.roach, Seq.with(never, silicon), () -> {
+                                    TechTree.node(TantrosFrame.infestFrame, Seq.with(never, silicon), () -> {
+                                        TechTree.node(TantrosUnitTypes.infest, Seq.with(never, silicon), () -> {
+                                            TechTree.node(TantrosFrame.invadeFrame, Seq.with(never, silicon), () -> {
+                                                TechTree.node(TantrosUnitTypes.invade, Seq.with(never, silicon), () -> {
 
-                                                    });
                                                 });
                                             });
                                         });
