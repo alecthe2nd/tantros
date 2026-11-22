@@ -4,10 +4,10 @@ import arc.scene.ui.layout.Table;
 import mindustry.gen.Tex;
 import mindustry.ui.dialogs.BaseDialog;
 import tantros.logic.SignalOperationsDisplay;
-import tantros.type.blockConfig.BeamLinkConfig;
+import tantros.type.blockConfig.logic.BeamLinkConfig;
 import tantros.type.buildConfig.BuildConfigurationUnit;
 import tantros.type.buildConfig.SetOperation;
-import tantros.type.buildingState.OperationSettingState;
+import tantros.type.buildingState.logic.OperationSettingState;
 import tantros.world.blocks.BlockExtended;
 
 import static arc.Core.bundle;

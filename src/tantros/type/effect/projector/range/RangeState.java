@@ -10,13 +10,9 @@ public class RangeState implements BuildingState {
 
     public RangeConfig config = null;
 
-    public float fracOfMax;
+    public float fracOfMax = 1;
 
     public boolean wasUpdated = false;
-
-    public RangeState(){
-
-    }
 
     public RangeState(RangeConfig config){
         this.config = config;

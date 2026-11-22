@@ -14,6 +14,10 @@ let that = ()=>{
     return Vars.world.tile(Vars.player.mouseX / Vars.tilesize, Vars.player.mouseY / Vars.tilesize);
 }
 
+let poolCountOf = (type)=>{
+	return Reflect.get(Pools, "typePools").get(type).getFree();
+}
+
 let sorterMandelbrot = ()=>{
 	var s=50, off=50, m=100,
 		cl=[

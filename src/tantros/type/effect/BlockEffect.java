@@ -4,6 +4,7 @@ import mindustry.game.Team;
 import mindustry.world.Tile;
 import mindustry.world.meta.BlockStatus;
 import tantros.type.blockUtil.OnDestroyExplosionContext;
+import tantros.type.effect.util.BlockEffectHolder;
 import tantros.world.blocks.BlockExtended;
 
 public interface BlockEffect {
@@ -16,12 +17,16 @@ public interface BlockEffect {
 
     }
 
+    default void onPlace(BlockExtended.BuildExtended build){
+
+    }
+
     default void onRemoved(BlockExtended.BuildExtended build){
 
     }
 
     /** The proper time to add subeffects to this block when this effect is added. Initialization has not started yet!*/
-    default void applySubEffects(BlockExtended block){
+    default void applySubEffects(BlockEffectHolder block){
 
     }
 

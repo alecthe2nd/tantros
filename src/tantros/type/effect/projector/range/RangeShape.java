@@ -13,6 +13,9 @@ import arc.math.geom.Vec2;
 import arc.struct.Seq;
 import arc.util.Nullable;
 import mindustry.graphics.Drawf;
+import mindustry.graphics.Pal;
+
+import static mindustry.Vars.tilesize;
 
 public abstract class RangeShape{
 
@@ -21,6 +24,7 @@ public abstract class RangeShape{
     @Nullable public Func3<Position, Position, Float, Boolean> optimizedCheck = null;
 
     @Nullable public Cons3<Float, Float, Float> drawDashed = null;
+    @Nullable public Cons3<Float, Float, Float> optimizedDraw = null;
 
     public static RangeShape circle, square;
 
@@ -36,6 +40,13 @@ public abstract class RangeShape{
             drawDashed = (Float x, Float y, Float scale)->{
                 Color c = Draw.getColor();
                 Drawf.dashCircle(x,y,scale, c);
+                Draw.color(c);
+            };
+            optimizedDraw = (Float x, Float y, Float scale)->{
+                Color c = Draw.getColor();
+                Lines.stroke(1f);
+                Draw.color(Pal.placing);
+                Drawf.circles(x, y, scale);
                 Draw.color(c);
             };
         }};

@@ -24,6 +24,8 @@ public abstract class BuildConfigurationUnit implements Pool.Poolable {
         register(UpdateSignal.class);
         register(SetParseType.class);
         register(SetOperation.class);
+        register(CopySchematicState.class);
+        register(SetDouble.class);
     }
 
     public BuildConfigurationUnit(){

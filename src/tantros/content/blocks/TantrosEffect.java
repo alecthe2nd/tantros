@@ -46,7 +46,6 @@ public class TantrosEffect {
     hydrogenProjector,
     waterProjector,
     atmosphereProjector,
-    mendDispenser,
     mendEmitter
     ;
 

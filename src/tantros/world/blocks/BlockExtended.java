@@ -1,9 +1,11 @@
 package tantros.world.blocks;
 
+import arc.func.Cons;
 import arc.func.Floatf;
 import arc.func.Prov;
 import arc.graphics.g2d.TextureRegion;
 import arc.math.Mathf;
+import arc.math.geom.Point2;
 import arc.scene.ui.layout.Table;
 import arc.struct.ObjectMap;
 import arc.struct.ObjectSet;
@@ -14,12 +16,14 @@ import arc.util.io.Reads;
 import arc.util.io.Writes;
 import arc.util.pooling.Pools;
 import mindustry.content.Liquids;
+import mindustry.ctype.Content;
 import mindustry.entities.Damage;
 import mindustry.entities.Effect;
 import mindustry.entities.units.BuildPlan;
 import mindustry.game.Team;
 import mindustry.gen.Building;
 import mindustry.gen.Unit;
+import mindustry.logic.LAccess;
 import mindustry.type.Item;
 import mindustry.type.Liquid;
 import mindustry.type.LiquidStack;
@@ -28,18 +32,24 @@ import mindustry.world.Block;
 import mindustry.world.Tile;
 import mindustry.world.consumers.Consume;
 import mindustry.world.draw.DrawDefault;
+import tantros.logic.sense.CustomSense;
 import tantros.type.blockConfig.BlockConfig;
 import tantros.type.blockConfig.ConfigApplier;
 import tantros.type.blockInput.BlockInput;
 import tantros.type.blockInput.util.InputListener;
 import tantros.type.blockUtil.OnDestroyExplosionContext;
 import tantros.type.buildConfig.BuildConfigurationUnit;
+import tantros.type.buildConfig.CopySchematicState;
 import tantros.type.buildingState.BuildingState;
 import tantros.type.effect.BlockEffect;
+import tantros.type.effect.util.BlockEffectHolder;
+import tantros.type.interfaces.BuildingInterface;
+import tantros.type.interfaces.InterfaceKey;
 import tantros.world.consumers.ConsumeBoostWrapper;
 import tantros.world.consumers.ExtendedConsume;
 import tantros.world.draw.extended.DrawBlockExtended;
 import tantros.world.draw.extended.DrawMultiExtended;
+import tantros.world.meta.placement.TantrosPlacement;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
@@ -47,7 +57,7 @@ import java.io.DataOutputStream;
 import static mindustry.Vars.*;
 import static mindustry.Vars.state;
 
-public class BlockExtended extends Block {
+public class BlockExtended extends Block implements BlockEffectHolder {
 
     public static final LiquidStack tempLiquid = new LiquidStack(Liquids.water, 0f);
     public static final OnDestroyExplosionContext tempContext = new OnDestroyExplosionContext();
@@ -70,10 +80,20 @@ public class BlockExtended extends Block {
 
     public Floatf<BuildExtended> totalProgressSource = (b)->0.0f;
 
+    public TantrosPlacement placement = (block, seq, i, b)->{};
+
     public Seq<BlockInput> inputs = new Seq<>();
 
     public BlockExtended(String name) {
         super(name);
+        config(CopySchematicState.class, (b, copy)->{
+            try {
+                if (!(b instanceof BuildExtended ex)) return;
+                copy.resolve(ex);
+            } catch(Exception e){
+                Log.err("Failed to resolve copy config.", e);
+            }
+        });
     }
 
     @Override
@@ -144,6 +164,11 @@ public class BlockExtended extends Block {
         super.load();
 
         drawer.load(this);
+    }
+
+    @Override
+    public void changePlacementPath(Seq<Point2> points, int rotation, boolean diagonalOn) {
+        placement.changePlacementPath(this, points, rotation, diagonalOn);
     }
 
     @Override
@@ -224,13 +249,37 @@ public class BlockExtended extends Block {
         return consume(new ConsumeBoostWrapper(consume, efficiency));
     }
 
-    public class BuildExtended extends Building{
+    @Override
+    public Object pointConfig(Object config, Cons<Point2> transformer) {
+        if(config instanceof byte[] in){
+            try {
+                BuildConfigurationUnit unit = BuildConfigurationUnit.fromByteArray(in);
+                if (!(unit instanceof CopySchematicState copied)) return in;
+                for (Point2 point : copied.points) {
+                    transformer.get(point);
+                }
+                byte[] out = copied.toByteArray();
+                Pools.free(copied);
+                return out;
+            }catch(Exception e){
+                Log.err("Failed to apply point config: ", e);
+                return config;
+            }
+        } else {
+            return super.pointConfig(config, transformer);
+        }
+    }
+
+    public class BuildExtended extends Building implements CustomSense.CustomSenseable {
         public ObjectMap<String, BuildingState> statesAsSerialized = new ObjectMap<>();
         public ObjectMap<String, BuildingState> states = new ObjectMap<>();
         public ObjectSet<Class<? extends BuildingState>> stateTypes = new ObjectSet<>();
         private final ObjectMap.Values<BuildingState> stateValuesForSearching = new ObjectMap.Values<>(states);
+        private final Seq<BuildingState> allStates = new Seq<>();
 
         public Seq<InputListener<?>> listeners = new Seq<>();
+
+        public ObjectMap<InterfaceKey<?>, Prov<BuildingInterface>> interfaces = new ObjectMap<>();
 
         public boolean initializedStates = false;
         public boolean inOptionalSection = false;
@@ -299,6 +348,7 @@ public class BlockExtended extends Block {
                 this.states.put(entry.key, state);
                 this.statesAsSerialized.put(state.getName() + entry.key, state);
                 this.stateTypes.add(state.getClass());
+                this.allStates.add(state);
             }
 
             for(BuildingState state : this.states.values()){
@@ -322,6 +372,19 @@ public class BlockExtended extends Block {
                 listener.detach();
             }
             super.remove();
+        }
+
+        @Override
+        public void placed() {
+            super.placed();
+            for(int i = 0; i < allStates.size; i++){
+                BuildingState state = allStates.get(i);
+                if(state != null) state.onPlace(this);
+            }
+            for(int i = 0; i < effects.size; i++){
+                BlockEffect effect = effects.get(i);
+                if(effect != null) effect.onPlace(this);
+            }
         }
 
         @Override
@@ -378,6 +441,15 @@ public class BlockExtended extends Block {
                 Pools.free(buildConfig);
             }
             super.configureAny(trueValue);
+        }
+
+        @Override
+        public Object config() {
+            CopySchematicState state = CopySchematicState.get(CopySchematicState.class);
+            state.subject = this;
+            byte[] out = state.toByteArray();
+            Pools.free(state);
+            return out;
         }
 
         @Override
@@ -632,6 +704,81 @@ public class BlockExtended extends Block {
         public float totalProgress() {
             return totalProgressSource.get(this);
         }
+
+        /** Converts a local direction (e.g. front back left right) into a global direction (e.g. north south east west)*/
+        public int fromLocalDir(int dir){
+            return (this.block.rotate)? Mathf.mod(this.rotation + dir, 4): dir;
+        }
+
+        /** Converts a global direction (e.g. north south east west) into a local direction (e.g. front back left right)*/
+        public int toLocalDir(int dir){
+            return (this.block.rotate)? Mathf.mod(dir - this.rotation, 4): dir;
+        }
+
+
+
+        @Override
+        public double sense(CustomSense sensor) {
+            double result = Double.NaN;
+            for(int i = 0; i < allStates.size; i++){
+                BuildingState state = allStates.get(i);
+                result = state.sense(sensor);
+                if(!Double.isNaN(result)) break;
+            }
+            return result;
+        }
+
+        @Override
+        public double sense(LAccess sensor) {
+            double result = super.sense(sensor);
+            if(Double.isNaN(result)){
+                double out = Double.NaN;
+                for(int i = 0; i < allStates.size; i++){
+                    BuildingState state = allStates.get(i);
+                    out = state.sense(sensor);
+                    if(!Double.isNaN(out))break;
+                }
+                result = out;
+            }
+            return result;
+        }
+
+        @Override
+        public double sense(Content content) {
+            double result = super.sense(content);
+            if(Double.isNaN(result)){
+                double out = Double.NaN;
+                for(int i = 0; i < allStates.size; i++){
+                    BuildingState state = allStates.get(i);
+                    out = state.sense(content);
+                    if(!Double.isNaN(out))break;
+                }
+                result = out;
+            }
+            return result;
+        }
+
+        @Override
+        public Object senseObject(CustomSense sensor) {
+            Object result = noSensed;
+            for(int i = 0; i < allStates.size; i++){
+                BuildingState state = allStates.get(i);
+                result = state.senseObject(sensor);
+                if(result != noSensed)break;
+            }
+            return result;
+        }
+
+        @Override
+        public Object senseObject(LAccess sensor) {
+            Object result = noSensed;
+            for(int i = 0; i < allStates.size; i++){
+                BuildingState state = allStates.get(i);
+                result = state.senseObject(sensor);
+                if(result != noSensed)break;
+            }
+            return result;
+        }
     }
 
     public interface BuildingStateSource<state extends BuildingState> extends Prov<state>{
@@ -639,5 +786,6 @@ public class BlockExtended extends Block {
     }
 
     public record BuildingStateRequest(BuildingStateSource<? extends BuildingState> factory, String name){}
+
 
 }

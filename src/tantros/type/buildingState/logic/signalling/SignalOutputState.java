@@ -1,26 +1,35 @@
 package tantros.type.buildingState.logic.signalling;
 
-import arc.struct.IntMap;
-import arc.struct.ObjectSet;
-import arc.struct.Seq;
-import arc.util.Log;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
 import arc.util.pooling.Pools;
-import mindustry.io.TypeIO;
+import tantros.type.blockConfig.logic.SignalOutputConfig;
 import tantros.type.buildingState.BuildingState;
 import tantros.world.blocks.BlockExtended;
 
 public class SignalOutputState implements BuildingState {
 
-    public ObjectSet<Signal> signals = new ObjectSet<>();
+    SignalOutputConfig config;
 
-    public boolean dirty;
+    public Signal[] signals;
+
+    public String currentLinkName = "";
+
+    public boolean dirty = false;
+
+    public SignalOutputState(SignalOutputConfig config){
+        this.config = config;
+    }
+
+    @Override
+    public void initState(BlockExtended ownerType, BlockExtended.BuildExtended owner) {
+        signals = new Signal[config.bandwidth];
+    }
 
     @Override
     public void onRemove(BlockExtended.BuildExtended build) {
         //build index
-        clearSignals();
+        stopSignal();
     }
 
     @Override
@@ -40,43 +49,61 @@ public class SignalOutputState implements BuildingState {
 
     @Override
     public void write(Writes write) {
-        write.i(signals.size);
-        for(Signal signal: signals){
+        write.i(signals.length);
+        for(Signal signal: signals) {
             Signal.writeSignal(write, signal);
         }
-        write.bool(dirty);
     }
 
     @Override
     public void read(Reads read) {
         int size = read.i();
-        for(int i = 0; i < size; i++){
-            signals.add(Signal.readSignal(read));
+        for(int i = 0; i < size; i++) {
+            Signal sig = Signal.readSignal(read);
+            if(i < signals.length){
+                signals[i] = sig;
+            } else {
+                if(sig != null)Pools.free(sig);
+            }
         }
-        dirty = read.bool();
     }
 
     @Override
     public void reset() {
-
+        dirty = false;
     }
 
-    /**Switches the output signal to exactly one signal by
-     * clearing the list and then adding the one signal.*/
-    public void toggleSignal(BlockExtended.BuildExtended build, Object data){
-        clearSignals();
-        Signal signal = Signal.newSignal(build, data);
-        this.signals.add(signal);
+    public Signal get(int layer){
+        if(layer >= config.bandwidth || layer < 0) return null;
+        return signals[layer];
+    }
+
+    /**Switches the output signal to exactly one signal*/
+    public void startSignal(BlockExtended.BuildExtended build, Object data){
+        startSignal(build, data, 0);
+    }
+
+    /**Switches the output signal to exactly one signal*/
+    public void startSignal(BlockExtended.BuildExtended build, Object data, int layer){
+        stopSignal(layer);
+        if(layer >= config.bandwidth || layer < 0) return;
+        signals[layer] = Signal.newSignal(build, data, layer);
         this.dirty = true;
     }
 
     /**Ends all signals.*/
-    public void clearSignals(){
-        if(signals.isEmpty()) return;
-        for(Signal oldSignals: this.signals){
-            Pools.free(oldSignals);
+    public void stopSignal(){
+        for(int i = 0; i < signals.length; i++){
+            stopSignal(i);
         }
-        this.signals.clear();
+        this.dirty = true;
+    }
+
+    /**Ends a signal.*/
+    public void stopSignal(int layer){
+        if(layer < 0 || layer >= signals.length || signals[layer] == null) return;
+        Pools.free(signals[layer]);
+        signals[layer] = null;
         this.dirty = true;
     }
 }

@@ -1,5 +1,7 @@
 package tantros.type.blockConfig;
 
+import arc.func.Cons2;
+import arc.struct.Seq;
 import arc.util.Log;
 import tantros.type.buildingState.BuildingState;
 import tantros.world.blocks.BlockExtended;

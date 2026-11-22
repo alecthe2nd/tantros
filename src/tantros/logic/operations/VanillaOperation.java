@@ -62,7 +62,6 @@ public class VanillaOperation extends Operation {
 
         return (d1)->{
             try{
-                Log.info(((Object)(operation.function1)).getClass());
                 Method method = ((Object)(operation.function1)).getClass().getDeclaredMethod("get", double.class);
                 method.setAccessible(true);
                 return (Double) method.invoke(operation.function1, d1);
@@ -77,7 +76,6 @@ public class VanillaOperation extends Operation {
 
         return (d1, d2)->{
             try{
-                Log.info(((Object)(operation.function2)).getClass());
                 Method method = ((Object)(operation.function2)).getClass().getDeclaredMethod("get", double.class, double.class);
                 method.setAccessible(true);
                 return (Double) method.invoke(operation.function2, d1, d2);
@@ -92,7 +90,6 @@ public class VanillaOperation extends Operation {
 
         return (d1, d2)->{
             try{
-                Log.info(((Object)(operation.objFunction2)).getClass());
                 Method method = ((Object)(operation.objFunction2)).getClass().getDeclaredMethod("get", Object.class, Object.class);
                 method.setAccessible(true);
                 return (Double) method.invoke(operation.objFunction2, d1, d2);

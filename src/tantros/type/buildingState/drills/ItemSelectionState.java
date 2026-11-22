@@ -8,6 +8,7 @@ import arc.util.io.Writes;
 import arc.util.pooling.Pools;
 import mindustry.Vars;
 import mindustry.type.Item;
+import tantros.type.buildConfig.CopySchematicState;
 import tantros.type.buildConfig.SetItemConfig;
 import tantros.type.buildingState.BuildingState;
 import tantros.world.blocks.BlockExtended;
@@ -47,6 +48,11 @@ public class ItemSelectionState implements BuildingState {
     }
 
     @Override
+    public boolean isSchematicCopiable() {
+        return true;
+    }
+
+    @Override
     public String getName() {
         return "ItemSelectionState";
     }
@@ -67,7 +73,28 @@ public class ItemSelectionState implements BuildingState {
     }
 
     @Override
+    public void writeSchematic(BlockExtended.BuildExtended build, CopySchematicState.PointWrites write) {
+
+        write.i(toggles.size);
+        for(var entry : toggles.entries()){
+            write.i(entry.key.id);
+            write.bool(entry.value);
+        }
+    }
+
+    @Override
     public void read(Reads read) {
+        int size = read.i();
+        for(int i = 0; i < size; i++){
+            int id = read.i();
+            boolean toggled = read.bool();
+            Item item = Vars.content.item(id);
+            if(item != null) toggles.put(item, toggled);
+        }
+    }
+
+    @Override
+    public void readSchematic(BlockExtended.BuildExtended build, CopySchematicState.PointReads read) {
         int size = read.i();
         for(int i = 0; i < size; i++){
             int id = read.i();

@@ -1,32 +1,27 @@
 package tantros.type.effect.logic;
 
-import arc.graphics.Color;
-import mindustry.content.Fx;
 import mindustry.gen.Building;
-import tantros.type.blockConfig.BeamLinkConfig;
+import tantros.type.blockConfig.logic.BeamLinkConfig;
+import tantros.type.blockConfig.logic.SignalOutputConfig;
 import tantros.type.buildingState.logic.signalling.SignalOutputState;
 import tantros.type.effect.BlockEffect;
+import tantros.type.effect.util.BlockEffectHolder;
 import tantros.world.blocks.BlockExtended;
 
 public class SensesBuildings implements BlockEffect {
 
-    public BeamLinkConfig beamLinkConfig;
+    public SignalOutputConfig outputConfig;
 
-    public SendsSignals signalSender;
+    public SendsSignalsToNeighbors signalSender;
 
-    public SensesBuildings(BeamLinkConfig beamLinkConfig){
-        this.beamLinkConfig = beamLinkConfig;
-        this.signalSender = new SendsSignals(beamLinkConfig);
+    public SensesBuildings(BeamLinkConfig beamLinkConfig, SignalOutputConfig outputConfig){
+        this.outputConfig = outputConfig;
+        this.signalSender = new SendsSignalsToNeighbors(outputConfig, beamLinkConfig);
     }
 
     @Override
-    public void applySubEffects(BlockExtended block) {
+    public void applySubEffects(BlockEffectHolder block) {
         block.effect(this.signalSender);
-    }
-
-    @Override
-    public void apply(BlockExtended block) {
-
     }
 
     @Override
@@ -39,16 +34,16 @@ public class SensesBuildings implements BlockEffect {
 
         Building subject = build.front();
 
-        SignalOutputState outputState = build.getState(SignalOutputState.class, signalSender.outputStateName);
+        SignalOutputState outputState = build.getState(SignalOutputState.class, signalSender.outputConfig.outputStateName);
         if(outputState == null) return;
 
         if(subject != null){
-            if(outputState.signals.isEmpty() || outputState.signals.find((s)->s.getData() == subject) == null) {
-                outputState.toggleSignal(build, subject);
+            if(outputState.get(0) == null || outputState.get(0).getData() != subject) {
+                outputState.startSignal(build, subject);
                 //Fx.attackCommand.create(build.x, build.y, 0, Color.white, null);
             }
         } else {
-            outputState.clearSignals();
+            outputState.stopSignal();
             //Fx.freezing.create(build.x, build.y, 0, Color.white, null);
         }
     }

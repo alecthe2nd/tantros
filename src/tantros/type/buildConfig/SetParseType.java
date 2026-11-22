@@ -3,6 +3,7 @@ package tantros.type.buildConfig;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
 import mindustry.io.TypeIO;
+import tantros.io.TantrosTypeIO;
 
 public class SetParseType extends BuildConfigurationUnit{
 
@@ -26,11 +27,11 @@ public class SetParseType extends BuildConfigurationUnit{
 
     @Override
     public void write(Writes write) {
-        TypeIO.writeObject(write, this.getParseType());
+        TantrosTypeIO.writeObject(write, this.getParseType());
     }
 
     @Override
     public void read(Reads read) {
-        this.setParseType(TypeIO.readObjectBoxed(read, true));
+        this.setParseType(TantrosTypeIO.readObjectBoxed(read, true));
     }
 }

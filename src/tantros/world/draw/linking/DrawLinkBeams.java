@@ -12,8 +12,7 @@ import mindustry.gen.Building;
 import mindustry.graphics.Drawf;
 import mindustry.graphics.Layer;
 import mindustry.world.Block;
-import mindustry.world.blocks.power.BeamNode;
-import tantros.type.blockConfig.BeamLinkConfig;
+import tantros.type.blockConfig.logic.BeamLinkConfig;
 import tantros.type.buildingState.logic.signalling.BeamLinkState;
 import tantros.type.buildingState.logic.signalling.SignalInputState;
 import tantros.world.blocks.BlockExtended;
@@ -52,7 +51,7 @@ public class DrawLinkBeams extends DrawBlockExtended {
         if(Mathf.zero(Renderer.laserOpacity) || build.team == Team.derelict) return;
 
         Draw.z(Layer.power);
-        //Draw.color(laserColor1, laserColor2, (1f - build.power.graph.getSatisfaction()) * 0.86f + Mathf.absin(3f, 0.1f));
+
         Draw.color(laserColor1, laserColor2, Mathf.absin(3f, 0.1f));
         Draw.alpha(Renderer.laserOpacity);
         float w = laserWidth + Mathf.absin(pulseScl, pulseMag);
@@ -62,7 +61,7 @@ public class DrawLinkBeams extends DrawBlockExtended {
 
                 int dst = Math.max(Math.abs(beamState.dests[i].x - build.tile.x),  Math.abs(beamState.dests[i].y - build.tile.y));
                 //don't draw lasers for adjacent blocks
-                if(dst > 1 + build.block.size/2){
+                if(dst > build.block.size/2){
                     var point = Geometry.d4[i];
                     float poff = tilesize/2f;
                     Drawf.laser(laser, laserEnd, build.x + poff*build.block.size*point.x, build.y + poff*build.block.size*point.y, beamState.dests[i].worldx() - poff*point.x, beamState.dests[i].worldy() - poff*point.y, w);

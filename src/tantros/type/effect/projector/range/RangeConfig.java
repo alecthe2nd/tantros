@@ -4,9 +4,10 @@ import arc.math.geom.Position;
 import mindustry.Vars;
 import mindustry.gen.Building;
 import tantros.type.blockConfig.BlockConfig;
+import tantros.type.blockConfig.StateNameHolder;
 import tantros.world.blocks.BlockExtended;
 
-public class RangeConfig implements BlockConfig {
+public class RangeConfig implements BlockConfig, StateNameHolder<RangeState> {
 
     public String rangeStateName = "0-defaultRange";
 
@@ -56,4 +57,13 @@ public class RangeConfig implements BlockConfig {
         return this.inRangeBuilding(pos, posToCheck, range);
     }
 
+    @Override
+    public String getName(Class<RangeState> type) {
+        return rangeStateName;
+    }
+
+    @Override
+    public Class<RangeState> getType() {
+        return RangeState.class;
+    }
 }

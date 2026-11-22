@@ -4,9 +4,9 @@ import arc.scene.ui.layout.Table;
 import mindustry.gen.Icon;
 import mindustry.ui.Styles;
 import tantros.Tantros;
-import tantros.type.blockConfig.BeamLinkConfig;
+import tantros.type.blockConfig.logic.BeamLinkConfig;
 import tantros.type.blockConfig.OperationConfig;
-import tantros.type.buildingState.OperationSettingState;
+import tantros.type.buildingState.logic.OperationSettingState;
 import tantros.world.blocks.BlockExtended;
 
 public class OperationDisplayInput implements BlockInput {

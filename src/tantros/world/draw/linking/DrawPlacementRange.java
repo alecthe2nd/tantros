@@ -14,9 +14,12 @@ import static mindustry.Vars.tilesize;
 public class DrawPlacementRange extends DrawBlockExtended {
 
     public boolean dashed = false;
+    public boolean onSelect = true;
+    public boolean onPlace = true;
 
     @Override
     public void drawSelect(BlockExtended.BuildExtended build) {
+        if(!onSelect) return;
         float r;
         RangeConfig range;
         RangeState rangeState = build.getState(RangeState.class);
@@ -43,6 +46,7 @@ public class DrawPlacementRange extends DrawBlockExtended {
 
     @Override
     public void drawPlace(int x, int y, int rotation, boolean valid, BlockExtended block) {
+        if(!onPlace) return;
         RangeConfig range = block.getBlockConfig(RangeConfig.class);
         if(range == null) return;
         float bx = x*tilesize + block.offset, by = y*tilesize + block.offset;
@@ -61,9 +65,17 @@ public class DrawPlacementRange extends DrawBlockExtended {
                 }
             }
         } else {
-            TantrosDraw.poly(range.shape.vertices, bx, by, range.maxScale);
-            if(!Mathf.zero(range.minScale)){
-                TantrosDraw.poly(range.shape.vertices, bx, by, range.minScale);
+
+            if(range.shape.optimizedDraw != null){
+                range.shape.optimizedDraw.get(bx, by, range.maxScale);
+                if(!Mathf.zero(range.minScale)){
+                    range.shape.optimizedDraw.get(bx, by, range.minScale);
+                }
+            } else {
+                TantrosDraw.poly(range.shape.vertices, bx, by, range.maxScale);
+                if(!Mathf.zero(range.minScale)){
+                    TantrosDraw.poly(range.shape.vertices, bx, by, range.minScale);
+                }
             }
         }
     }

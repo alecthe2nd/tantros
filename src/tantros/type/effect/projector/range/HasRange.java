@@ -18,7 +18,6 @@ public class HasRange implements BlockEffect {
 
     @Override
     public void apply(BlockExtended block) {
-        block.putBlockConfig(config);
-        block.postStateRequest(RangeState::new);
+        this.config.rangeStateName = block.postStateRequest(()->new RangeState(config), "defaultRange");
     }
 }

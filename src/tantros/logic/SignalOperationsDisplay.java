@@ -2,14 +2,13 @@ package tantros.logic;
 
 import arc.Core;
 import arc.scene.ui.layout.Table;
-import arc.struct.Bits;
 import arc.struct.Seq;
 import mindustry.core.UI;
 import mindustry.ui.Styles;
 import tantros.logic.operations.Operation;
 import tantros.logic.operations.Operations;
-import tantros.type.blockConfig.BeamLinkConfig;
-import tantros.type.buildingState.OperationSettingState;
+import tantros.type.blockConfig.logic.BeamLinkConfig;
+import tantros.type.buildingState.logic.OperationSettingState;
 
 public class SignalOperationsDisplay extends BaseDisplay{
 
@@ -22,8 +21,6 @@ public class SignalOperationsDisplay extends BaseDisplay{
     public Seq<Operation> operations = new Seq<>();
 
     public Operation operation = Operations.none;
-
-    public Bits dirs = new Bits(4);
 
     public int[] paramPriority = new int[4];
 
@@ -115,7 +112,6 @@ public class SignalOperationsDisplay extends BaseDisplay{
         }
         this.operations.clear();
         this.operations.add(state.config.operations);
-        this.dirs.set(beamLinkConfig.dir);
         this.paramPriority = state.paramPriority;
         this.rotates = rotates;
         for(int i = 0; i < 4; i++){

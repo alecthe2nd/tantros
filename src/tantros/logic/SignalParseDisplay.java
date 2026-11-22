@@ -8,11 +8,8 @@ import arc.scene.ui.ButtonGroup;
 import arc.scene.ui.layout.Cell;
 import arc.scene.ui.layout.Stack;
 import arc.scene.ui.layout.Table;
-import arc.util.Align;
-import arc.util.Log;
 import mindustry.Vars;
 import mindustry.content.Items;
-import mindustry.ctype.Content;
 import mindustry.ctype.MappableContent;
 import mindustry.gen.Icon;
 import mindustry.logic.LAccess;
@@ -21,6 +18,9 @@ import mindustry.type.Liquid;
 import mindustry.type.UnitType;
 import mindustry.ui.Styles;
 import mindustry.world.Block;
+import tantros.logic.sense.CustomSense;
+
+import java.util.Objects;
 
 import static mindustry.Vars.iconSmall;
 import static mindustry.logic.LCanvas.tooltip;
@@ -103,6 +103,12 @@ public class SignalParseDisplay extends BaseDisplay{
                                     hide.run();
                                 }).size(240f, 40f).self(c -> tooltip(c, sensor)).row();
                             }
+                            for(CustomSense sensor : CustomSense.all){
+                                i.button(bundle(sensor.name), Styles.flatt, () -> {
+                                    set(sensor.name, sensor);
+                                    hide.run();
+                                }).size(240f, 40f).self(c -> tooltip(c, sensor.name)).row();
+                            }
                         })
                 };
 
@@ -150,6 +156,9 @@ public class SignalParseDisplay extends BaseDisplay{
         if(type instanceof LAccess access){
             return access.name();
         }
-        return "ohno";
+        if(type instanceof CustomSense access){
+            return access.name;
+        }
+        return "ohno - " + type;
     }
 }

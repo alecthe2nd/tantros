@@ -77,7 +77,6 @@ public class SonarTracking extends BuildingIndexer<Building> {
     @Override
     protected void add(Building building) {
         if(building instanceof GroundPenetratingRadar.GroundPenetratingRadarBuild b) {
-            Log.info("Radar Added " + b.wrapper);
             this.add(b.wrapper);
         }
     }

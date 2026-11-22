@@ -1,14 +1,15 @@
 package tantros.type.effect.logic;
 
-import arc.graphics.Color;
 import arc.math.Mathf;
 import arc.struct.Seq;
-import arc.util.Log;
-import mindustry.content.Fx;
 import mindustry.ctype.Content;
 import mindustry.logic.LAccess;
+import mindustry.logic.LVar;
 import mindustry.logic.Senseable;
-import tantros.type.blockConfig.BeamLinkConfig;
+import tantros.logic.sense.CustomSense;
+import tantros.type.blockConfig.logic.BeamLinkConfig;
+import tantros.type.blockConfig.logic.SignalInputConfig;
+import tantros.type.blockConfig.logic.SignalOutputConfig;
 import tantros.type.buildConfig.SetParseType;
 import tantros.type.buildConfig.UpdateSignal;
 import tantros.type.buildingState.logic.SignalParserState;
@@ -16,68 +17,73 @@ import tantros.type.buildingState.logic.signalling.Signal;
 import tantros.type.buildingState.logic.signalling.SignalInputState;
 import tantros.type.buildingState.logic.signalling.SignalOutputState;
 import tantros.type.effect.BlockEffect;
+import tantros.type.effect.util.BlockEffectHolder;
 import tantros.world.blocks.BlockExtended;
 
 import java.util.Objects;
 
 public class ParsesSignals implements BlockEffect {
 
-    public String inputStateName = "";
-
     public String parserStateName = "";
 
-    public SendsSignals sendsSignals;
+    public SendsSignalsToNeighbors sendsSignals;
+
+    public SignalInputConfig inputConfig;
 
     public int timer;
 
-    public ParsesSignals(BeamLinkConfig config){
-        sendsSignals = new SendsSignals(config);
+    public ParsesSignals(BeamLinkConfig beamLinkConfig, SignalOutputConfig outputConfig, SignalInputConfig inputConfig){
+        sendsSignals = new SendsSignalsToNeighbors(outputConfig, beamLinkConfig);
+        this.inputConfig = inputConfig;
     }
 
     @Override
-    public void applySubEffects(BlockExtended block) {
+    public void applySubEffects(BlockEffectHolder block) {
         block.effect(sendsSignals);
     }
 
     @Override
     public void apply(BlockExtended block) {
         timer = block.timers++;
-        inputStateName = block.postStateRequest(SignalInputState::new, "SignalParseInput", SignalInputState.class, Seq.with(UpdateSignal.class));
+        inputConfig.inputStateName = block.postStateRequest(()->new SignalInputState(inputConfig), "SignalParseInput", SignalInputState.class, Seq.with(UpdateSignal.class));
         parserStateName = block.postStateRequest(SignalParserState::new, "SignalParseType", SignalParserState.class, Seq.with(SetParseType.class));
     }
 
     @Override
     public void update(BlockExtended.BuildExtended build) {
-        SignalInputState input = build.getState(SignalInputState.class, inputStateName);
-        SignalOutputState output = build.getState(SignalOutputState.class, sendsSignals.outputStateName);
-        SignalParserState state = build.getState(SignalParserState.class, parserStateName);
+        final SignalInputState input = build.getState(SignalInputState.class, inputConfig.inputStateName);
+        final SignalOutputState output = build.getState(SignalOutputState.class, sendsSignals.outputConfig.outputStateName);
+        final SignalParserState state = build.getState(SignalParserState.class, parserStateName);
         if(input == null || output == null || state == null ) return;
 
         boolean timeUp = build.timer(timer, 20);
         if(input.dirty || state.dirty || timeUp) {
-            Signal in = input.get();
-            if (in != null) {
-                Object target = in.getData();
+            final Object sense = state.getParseType();
+            input.doOperation((in, layer)->{
 
-                Object sense = state.getParseType();
+                Object out = parse(build, in, sense);
 
-                Object out = parse(build, target, sense);
+                if(out instanceof Double d && LVar.invalid(d)){
+                    out = null;
+                }
 
-                if(shouldUpdateSignal(out, state.prevValue)) {
+                Object prev = null;
+                Signal prevSig = output.get(layer);
+                if(prevSig != null) prev = prevSig.getData();
+
+                if(shouldUpdateSignal(out, prev)) {
                     if (out == null) {
-                        output.clearSignals();
+                        output.stopSignal(layer);
+                        //Fx.ballfire.create(build.x, build.y, 0, Color.white, null);
                     } else {
-                        output.toggleSignal(build, out);
+                        output.startSignal(build, out, layer);
+                        //Fx.freezing.create(build.x, build.y, 0, Color.white, null);
                     }
-                    //Fx.freezing.create(build.x, build.y, 0, Color.white, null);
                 } else {
 
                     //Fx.attackCommand.create(build.x, build.y, 0, Color.white, null);
                 }
-                state.prevValue = out;
-            } else {
-                output.clearSignals();
-            }
+            }, output::stopSignal, true);
             input.dirty = false;
             state.dirty = false;
         }
@@ -86,6 +92,7 @@ public class ParsesSignals implements BlockEffect {
     }
 
     public Object parse(BlockExtended.BuildExtended build, Object target, Object sense){
+
         //note that remote units/buildings can be sensed as well
         if(target instanceof Senseable se){
             if(sense instanceof Content co){
@@ -96,6 +103,16 @@ public class ParsesSignals implements BlockEffect {
                 if(objOut == Senseable.noSensed){
                     //numeric output
                     return se.sense(la);
+                }else{
+                    //object output
+                    return objOut;
+                }
+            } else if (sense instanceof CustomSense custom && se instanceof CustomSense.CustomSenseable cse){
+                Object objOut = cse.senseObject(custom);
+
+                if(objOut == Senseable.noSensed){
+                    //numeric output
+                    return cse.sense(custom);
                 }else{
                     //object output
                     return objOut;

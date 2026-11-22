@@ -38,6 +38,7 @@ public class Tantros extends Mod{
     public static ClearPlanetsDialog clearPlanetsDialog;
     public static SignalParserLogicDialog signalParserLogicDialog;
     public static SignalOperationDialog signalOperationDialog;
+    public static NumberInputLogicDialog numberInputLogicDialog;
 
 
     public Tantros(){
@@ -109,5 +110,6 @@ public class Tantros extends Mod{
 
         signalParserLogicDialog = new SignalParserLogicDialog();
         signalOperationDialog = new SignalOperationDialog();
+        numberInputLogicDialog = new NumberInputLogicDialog();
     }
 }

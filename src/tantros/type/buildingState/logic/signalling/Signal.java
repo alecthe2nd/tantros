@@ -12,13 +12,22 @@ import tantros.io.TantrosTypeIO;
 
 public class Signal implements Pool.Poolable {
 
+    public static final Object NOISE = new Object(){
+        @Override
+        public String toString() {
+            return Core.bundle.get("ui.logic.noise.name");
+        }
+    };
+
     private Building source = null;
 
     private Object data = null;
 
-    private TypeIO.Boxed<Building> boxedSource;
+    private TypeIO.BuildingBox boxedSource;
 
     private boolean boxed = false;
+
+    public int layer = 0;
 
     public Signal(){
 
@@ -42,32 +51,48 @@ public class Signal implements Pool.Poolable {
         boxed = false;
     }
 
-    public static Signal newSignal(Building source, Object data){
+    public static Signal newSignal(Building source, Object data, int layer){
         Signal signal = Pools.obtain(Signal.class, Signal::new);
         signal.source = source;
         signal.data = data;
+        signal.layer = layer;
         return signal;
+    }
+
+    public static Signal toNoise(Signal from){
+        return newSignal(from.getSource(), NOISE, from.layer);
     }
 
     public static Signal readSignal(Reads read){
-        Signal signal = Pools.obtain(Signal.class, Signal::new);
-        signal.read(read);
-        return signal;
+        boolean valid = read.bool();
+        if(valid) {
+            Signal signal = Pools.obtain(Signal.class, Signal::new);
+            signal.read(read);
+            return signal;
+        }
+        return null;
     }
 
     public static void writeSignal(Writes write, Signal signal){
-        signal.write(write);
+        write.bool(signal != null);
+        if(signal!=null) signal.write(write);
     }
 
     private void read(Reads read) {
-        this.data = TypeIO.readObjectBoxed(read, true);
+        this.layer = read.i();
+        this.data = TantrosTypeIO.readObjectBoxed(read, true);
         this.boxedSource = TantrosTypeIO.readBoxedBuilding(read);
         this.boxed = true;
     }
 
     private void write(Writes write) {
-        TypeIO.writeObject(write, this.data);
-        TypeIO.writeBuilding(write, this.source);
+        write.i(this.layer);
+        TantrosTypeIO.writeObject(write, this.data);
+        if(boxed) {
+            write.i(boxedSource.pos);
+        } else {
+            TypeIO.writeBuilding(write, this.source);
+        }
     }
 
     @Override
@@ -76,6 +101,7 @@ public class Signal implements Pool.Poolable {
         data = null;
         boxed = false;
         boxedSource = null;
+        this.layer = 0;
     }
 
     @Override
@@ -83,12 +109,14 @@ public class Signal implements Pool.Poolable {
         if(boxed){
             return Core.bundle.format(
                     "block-ability.displays-signals.signal.boxed",
+                    String.valueOf(this.layer),
                     String.valueOf(this.boxedSource),
                     String.valueOf(this.data)
             );
         }else {
             return Core.bundle.format(
                     "block-ability.displays-signals.signal",
+                    String.valueOf(this.layer),
                     String.valueOf(getSource()),
                     String.valueOf(getData())
             );

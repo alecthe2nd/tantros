@@ -1,74 +1,76 @@
 package tantros.type.buildingState.logic.signalling;
 
-import arc.math.geom.Geometry;
-import arc.math.geom.Vec2;
-import arc.struct.IntMap;
-import arc.struct.ObjectMap;
-import arc.struct.ObjectSet;
-import arc.struct.Seq;
-import arc.util.Log;
+import arc.func.Cons;
+import arc.func.Cons2;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
 import arc.util.pooling.Pools;
-import mindustry.Vars;
-import mindustry.gen.Building;
-import mindustry.world.Build;
-import mindustry.world.Tile;
+import tantros.type.blockConfig.logic.SignalInputConfig;
 import tantros.type.buildConfig.UpdateSignal;
 import tantros.type.buildingState.BuildingState;
 import tantros.world.blocks.BlockExtended;
 
+import java.util.Arrays;
+
 public class SignalInputState implements BuildingState {
 
-    public Vec2 tmpPos1 = new Vec2();
+    public SignalInputConfig config;
 
-    public IntMap<ObjectSet<Signal>> signals = new IntMap<>();
-    public ObjectMap<Class<?>, Seq<Signal>> signalDataIndex = new ObjectMap<>();
-    public Seq<Signal> flatSignals = new Seq<>();
+    public boolean[] allowed = new boolean[4];
+    public Signal[][] signals = new Signal[4][];
 
-    public boolean dirty = false;
+    public boolean dirty = true;
+
+    public SignalInputState(SignalInputConfig config){
+        this.config = config;
+    }
+
+    @Override
+    public void initState(BlockExtended ownerType, BlockExtended.BuildExtended owner) {
+        for(int i = 0; i < signals.length; i++){
+            signals[i] = new Signal[config.bandwidth];
+        }
+        System.arraycopy(this.config.dir, 0 ,this.allowed, 0, 4);
+    }
 
     @Override
     public void onRemove(BlockExtended.BuildExtended build) {
         //build index
-        for(IntMap.Entry<ObjectSet<Signal>> entry: signals){
-            for(Signal signal: entry.value){
-                Pools.free(signal);
+        for(Signal[] signalArr: signals){
+            for(Signal signal: signalArr){
+                if(signal != null)Pools.free(signal);
             }
-            entry.value.clear();
         }
     }
 
     @Override
     public <E> void onConfig(BlockExtended.BuildExtended owner, E config) {
         if(config instanceof UpdateSignal updateSignal){
-            ObjectSet<Signal> set = signals.get(updateSignal.source.pos(),ObjectSet::new);
-
-
-            //remove all in the indices (not source of truth, so don't free)
-            for(ObjectMap.Entry<Class<?>, Seq<Signal>> entry: signalDataIndex){
-                entry.value.clear();
-            }
-            flatSignals.clear();
-
-            //remove previous signals received from this source building
-            clear(set);
-
-            //add incoming signals from source building
-            for(Signal signal: updateSignal.signals){
-                set.add(signal);
-            }
-
-            //build indices
-            for(IntMap.Entry<ObjectSet<Signal>> entry: signals){
-                for(Signal signal: entry.value){
-                    addIndexed(signal);
+            int dir = updateSignal.dir;
+            if(dir >= 0 && dir < 4) {
+                for(int i = 0; i < signals[dir].length; i++){
+                    if(signals[dir][i] != null) Pools.free(signals[dir][i]);
+                    signals[dir][i] = null;
                 }
+                for(Signal signal: updateSignal.signals){
+                    if(signal != null) {
+                        int layer = signal.layer;
+                        if (layer >= 0 && layer < signals[dir].length) {
+                            Signal prev = signals[dir][layer];
+                            if (prev == null) {
+                                signals[dir][layer] = signal;
+                            } else {
+                                if (prev.getData() != Signal.NOISE) {
+                                    signals[dir][layer] = Signal.toNoise(prev);
+                                    Pools.free(prev);
+                                }
+                            }
+                        }
+                    }
+                }
+                Pools.free(updateSignal);
+                dirty = true;
             }
-
-            //update signal config has completed its task
-            Pools.free(updateSignal);
-            dirty = true;
         }
     }
 
@@ -89,11 +91,9 @@ public class SignalInputState implements BuildingState {
 
     @Override
     public void write(Writes write) {
-        write.i(signals.size);
-        for(IntMap.Entry<ObjectSet<Signal>> entry: signals){
-            write.i(entry.key);
-            write.i(entry.value.size);
-            for(Signal signal: entry.value){
+        for (Signal[] value : signals) {
+            write.i(value.length);
+            for (Signal signal : value) {
                 Signal.writeSignal(write, signal);
             }
         }
@@ -102,69 +102,104 @@ public class SignalInputState implements BuildingState {
 
     @Override
     public void read(Reads read) {
-        int map_size = read.i();
-        for(int i = 0; i < map_size; i++){
-            int sourcePos = read.i();
-            ObjectSet<Signal> signals = new ObjectSet<>();
+        for(int dir = 0; dir < 4; dir++){
             int size = read.i();
-            for(int j = 0; j < size; j++){
-                signals.add(Signal.readSignal(read));
+            for(int i = 0; i < size; i++){
+                Signal sig = Signal.readSignal(read);
+                if(i < signals[dir].length){
+                    signals[dir][i] = sig;
+                } else {
+                    if(sig != null)Pools.free(sig);
+                }
             }
-            this.signals.put(sourcePos, signals);
         }
-        dirty = read.bool();
+        /*dirty = */read.bool();
     }
 
     @Override
     public void reset() {
-
+        for (Signal[] dir : signals) {
+            for(int i = 0; i < dir.length; i++){
+                if(dir[i] != null) Pools.free(dir[i]);
+                dir[i] = null;
+            }
+        }
     }
 
-    /** Fetches a signal arbituarily.*/
-    public Signal get(){
-        if(flatSignals.isEmpty()) return null;
-        return flatSignals.first();
+    /** Fetches a signal from a given layer and direction.*/
+    public Signal get(int layer, int dir){
+        if(dir < 0 || dir > 3 || layer < 0 || layer >= signals[dir].length) return null;
+        return signals[dir][layer];
     }
 
-
-    /** Fetches a signal arbituarily.*/
-    public Signal get(int index){
-        if(index >= flatSignals.size) return null;
-        return flatSignals.get(index);
-    }
-
-    /** Fetches a signal arbituarily from a building in the given direction.*/
-    public Signal get(BlockExtended.BuildExtended build, int dir){
-        for(IntMap.Entry<ObjectSet<Signal>> entry: signals){
-            if(entry.value.isEmpty()) continue;
-            Building other = Vars.world.build(entry.key);
-            if(other == null) continue;
-            if(build.relativeTo(other) == dir){
-                return entry.value.first();
+    /** Fetches a signal from a given layer, determining the direction based on priority.*/
+    public Signal get(int layer){
+        for(int baseDir = 0; baseDir < 4; baseDir++){
+            int dir = ((baseDir + 2) % 4);
+            if(layer >= 0 && layer < signals[dir].length && signals[dir][layer] != null){
+                return signals[dir][layer];
             }
         }
         return null;
     }
 
-    public <T> T find(Class<T> type){
-        Signal signal = signalDataIndex.get(type).firstOpt();
-        if(type.isInstance(signal.getData())){
-            return type.cast(signal.getData());
+    public void doOperation(Cons2<Object, Integer> cons, Cons<Integer> fail, boolean doNoise){
+        for(int layer = 0; layer < config.bandwidth; layer++){
+            Object found = null;
+            for(int baseDir = 0; baseDir < 4; baseDir++){
+                int dir = ((baseDir + 2) % 4);
+                if(layer < signals[dir].length && signals[dir][layer] != null){
+                    if (found == null){
+                        found = signals[dir][layer].getData();
+                        if(!doNoise) break;
+                    }else {
+                        found = Signal.NOISE;
+                    }
+                }
+            }
+            if(found != null){
+                cons.get(found, layer);
+            } else {
+                fail.get(layer);
+            }
         }
-        return null;
     }
 
-    public void addIndexed(Signal signal){
-        if(signal == null || signal.getData() == null) return;
-        Seq<Signal> signals = signalDataIndex.get(signal.getData().getClass(), Seq::new);
-        signals.add(signal);
-        flatSignals.add(signal);
+    public void doOperation(Cons<Integer> cons){
+        for(int layer = 0; layer < config.bandwidth; layer++){
+            for(int dir = 0; dir < 4; dir++){
+                cons.get(layer);
+            }
+        }
     }
 
-    public void clear(ObjectSet<Signal> signals){
-        for(Signal signal: signals){
-            Pools.free(signal);
+    public void clear(int dir){
+        for(int i = 0; i < this.signals[dir].length; i++){
+            if(signals[dir][i] != null) {
+                Pools.free(signals[dir][i]);
+                signals[dir][i] = null;
+                this.dirty = true;
+            }
         }
-        signals.clear();
+    }
+
+    public void resetAllowed(){
+        for(int dir = 0; dir < 4; dir++){
+            if(config.dir[dir] != allowed[dir]){
+                allowed[dir] = config.dir[dir];
+                this.dirty = true;
+            }
+            if(!allowed[dir]) this.clear(dir);
+        }
+    }
+
+    public void setAllAllowed(boolean val){
+        for(int dir = 0; dir < 4; dir++) {
+            if(allowed[dir] != val) {
+                dirty = true;
+                allowed[dir] = val;
+            }
+            if(!allowed[dir]) this.clear(dir);
+        }
     }
 }

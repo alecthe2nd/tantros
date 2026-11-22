@@ -1,7 +1,6 @@
 package tantros.type.effect;
 
 import arc.struct.Seq;
-import arc.util.Log;
 import arc.util.Nullable;
 import mindustry.game.Team;
 import mindustry.type.Item;
@@ -13,6 +12,7 @@ import mindustry.world.meta.StatValues;
 import tantros.type.blockConfig.DrillConfig;
 import tantros.type.buildingState.drills.FloorOreState;
 import tantros.type.buildingState.drills.ItemSelectionState;
+import tantros.type.effect.util.BlockEffectHolder;
 import tantros.type.production.ProduceOre;
 import tantros.world.blocks.BlockExtended;
 import tantros.world.blocks.production.ProductionBlock;
@@ -44,7 +44,7 @@ public class DrillsFloorOres implements BlockEffect {
     }
 
     @Override
-    public void applySubEffects(BlockExtended block) {
+    public void applySubEffects(BlockEffectHolder block) {
         if(drillConfig.isOreSelectable){
             itemSelectionEffect = new HasSelectableItems();
             block.effect(itemSelectionEffect);

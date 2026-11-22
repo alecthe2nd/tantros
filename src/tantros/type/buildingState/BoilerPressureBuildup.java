@@ -6,6 +6,7 @@ import arc.scene.ui.layout.Table;
 import mindustry.graphics.Pal;
 import mindustry.type.LiquidStack;
 import mindustry.ui.Bar;
+import tantros.logic.sense.CustomSense;
 import tantros.type.blockConfig.BoilerConfig;
 import tantros.ui.UIUtil;
 import tantros.world.blocks.BlockExtended;
@@ -82,5 +83,16 @@ public class BoilerPressureBuildup implements BuildingState{
     @Override
     public int getVersion() {
         return 0;
+    }
+
+    @Override
+    public double sense(CustomSense sensor) {
+        if(sensor == CustomSense.pressure){
+            return pressure;
+        }
+        if(sensor == CustomSense.maxPressure){
+            return boilerConfig.pressureCapacity;
+        }
+        return Double.NaN;
     }
 }

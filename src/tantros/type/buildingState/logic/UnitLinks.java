@@ -53,10 +53,8 @@ public class UnitLinks implements BuildingState {
 
     @Override
     public <E> void onConfig(BlockExtended.BuildExtended owner, E config) {
-        Log.info("[Unitlinks] Received config");
         if(config instanceof AddUnitConfig unitConfig){
             if (condition.get(owner, unitConfig.unit)) {
-                Log.info("[Unitlinks] Received unit " + unitConfig.unit);
 
                 boolean alreadyLinked = unitLinks.contains((u) -> u.id == unitConfig.unit.id);
                 if (alreadyLinked && unitConfig.toggle) {
