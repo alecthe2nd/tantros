@@ -1,18 +1,24 @@
 package tantros.type.effect.logic;
 
 import arc.math.geom.Point2;
+import arc.scene.ui.layout.Table;
 import arc.struct.Seq;
 import arc.util.Log;
 import mindustry.gen.Building;
+import mindustry.world.meta.Stat;
+import mindustry.world.meta.StatUnit;
 import tantros.logic.SignalGraph;
 import tantros.type.blockConfig.StateNameHolder;
 import tantros.type.blockConfig.logic.*;
 import tantros.type.buildConfig.UpdateSignal;
 import tantros.type.buildingState.logic.signalling.*;
 import tantros.type.effect.BlockEffect;
+import tantros.type.effect.StatDisplayEffect;
 import tantros.type.effect.util.BlockEffectHolder;
 import tantros.world.blocks.BlockExtended;
+import tantros.world.meta.TantrosStats;
 
+import static mindustry.Vars.tilesize;
 import static tantros.type.effect.logic.SendsSignals.logicLinkable;
 
 public class RelaysSignals implements BlockEffect {

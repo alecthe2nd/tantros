@@ -31,7 +31,9 @@ public class TantrosStats {
 
     public static StatCat
 
-            environment = new StatCat("environment")
+            environment = new StatCat("environment"),
+
+            signalling = new StatCat("signalling")
 
             ;
 
@@ -47,7 +49,20 @@ public class TantrosStats {
 
             requiredEnvironments = new Stat("required-environments", TantrosStats.environment),
 
-            boreRange = new Stat("bore-range", StatCat.crafting);
+            boreRange = new Stat("bore-range", StatCat.crafting),
+
+            bandwidth = new Stat("bandwidth", signalling),
+
+            linkRange = new Stat("link-range", signalling),
+
+            linkConnections = new Stat("link-connections", signalling),
+
+            beamLinkRange = new Stat("beam-link-range", signalling);
+
+
+
+
+
 
 
 

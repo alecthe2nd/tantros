@@ -18,6 +18,8 @@ public class DrawIf extends DrawBlock {
 
     public Predicate<Building> condition;
 
+    protected DrawIf(){}
+
     public DrawIf(DrawBlock drawIf, Predicate<Building> condition){
         this.drawIf = drawIf;
         this.condition = condition;

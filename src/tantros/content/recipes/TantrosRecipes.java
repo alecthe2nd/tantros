@@ -12,24 +12,25 @@ import tantros.type.Resource;
 public class TantrosRecipes {
 
     public static Recipe
-        nothing,
-        metaglassAnnealing,
-        surgeAnnealing,
-        slagSurgeAnnealing,
-        bluecystDecomposition,
-        siliconPressureSmelting,
-        hydrogenCombustion,
-        electricHeating,
-        berylliumOxidization,
-        leadOxidization,
-        carbonOxidization,
-        siliconOxidization,
-        siliconWeaving,
-        phaseWeaving,
-        graphitePressing,
-        plastaniumCompressing,
-        bluecystOilification,
-        redcystOilification
+            nothing,
+            metaglassAnnealing,
+            surgeAnnealing,
+            slagSurgeAnnealing,
+            oilDecomposition,
+            bluecystOilDecomposition,
+            siliconPressureSmelting,
+            hydrogenCombustion,
+            electricHeating,
+            berylliumOxidization,
+            leadOxidization,
+            carbonOxidization,
+            siliconOxidization,
+            siliconWeaving,
+            phaseWeaving,
+            graphitePressing,
+            plastaniumCompressing,
+            bluecystOilification,
+            redcystOilification
         ;
 
     public static void load(){
@@ -71,18 +72,37 @@ public class TantrosRecipes {
             overheat = 5;
             craftTime = 120f;
         }};
-        bluecystDecomposition = new Recipe("bluecyst-decomposition"){{
+        oilDecomposition = new Recipe("oil-decomposition"){{
             cost = new Resource()
-                    .withItems(ItemStack.with(TantrosItems.bluecyst, 2))
-                    .withPower(0.5f);
+                    .withLiquids(new LiquidStack(Liquids.oil, 9f / 60f))
+                    .withHeat(5f);
 
             output = new Resource()
                     .withItems(new ItemStack(Items.graphite, 1))
-                    .withLiquids(new LiquidStack(Liquids.hydrogen, 0.5f / 60f))
+                    .withLiquids(new LiquidStack(Liquids.hydrogen, 3f / 60f))
             ;
             overheat = 5;
             craftTime = 120f;
             ignoreLiquidFullness = true;
+        }};
+        bluecystOilDecomposition = new Recipe("bluecyst-oil-decomposition"){{
+            cost = new Resource()
+                    .withItems(ItemStack.with(TantrosItems.bluecyst, 2))
+                    .withLiquids(LiquidStack.with(Liquids.oil, 9f / 60f))
+                    .withHeat(5f);
+
+            output = new Resource()
+                    .withItems(new ItemStack(Items.graphite, 2))
+                    .withLiquids(
+                            new LiquidStack(Liquids.hydrogen, 9f / 60f),
+                            new LiquidStack(Liquids.cyanogen, 3f / 60f)
+                    )
+            ;
+            overheat = 5f;
+            maxEfficiency = 4f;
+            craftTime = 30f;
+            ignoreLiquidFullness = true;
+            liquidOutputDirections = new int[]{0, 2};
         }};
 
         siliconPressureSmelting = new Recipe("silicon-pressure-smelting"){{

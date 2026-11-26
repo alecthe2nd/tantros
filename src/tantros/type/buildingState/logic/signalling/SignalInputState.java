@@ -1,13 +1,18 @@
 package tantros.type.buildingState.logic.signalling;
 
+import arc.Core;
 import arc.func.Cons;
 import arc.func.Cons2;
+import arc.scene.ui.layout.Table;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
 import arc.util.pooling.Pools;
+import mindustry.graphics.Pal;
+import mindustry.ui.Bar;
 import tantros.type.blockConfig.logic.SignalInputConfig;
 import tantros.type.buildConfig.UpdateSignal;
 import tantros.type.buildingState.BuildingState;
+import tantros.ui.UIUtil;
 import tantros.world.blocks.BlockExtended;
 
 import java.util.Arrays;

@@ -12,6 +12,7 @@ import mindustry.world.draw.DrawDefault;
 import mindustry.world.draw.DrawRegion;
 import mindustry.world.draw.DrawSideRegion;
 import mindustry.world.meta.BuildVisibility;
+import mindustry.world.meta.StatUnit;
 import tantros.graphics.TantrosPal;
 import tantros.logic.SignalGraph;
 import tantros.logic.operations.Operations;
@@ -23,6 +24,7 @@ import tantros.type.blockInput.NumberInputInput;
 import tantros.type.blockInput.OperationDisplayInput;
 import tantros.type.blockInput.SignalParserInput;
 import tantros.type.buildingState.logic.signalling.NodeLinkState;
+import tantros.type.effect.DisplaysStats;
 import tantros.type.effect.logic.*;
 import tantros.type.effect.projector.range.HasRange;
 import tantros.type.effect.projector.range.RangeConfig;
@@ -32,17 +34,18 @@ import tantros.type.effect.IsBuilding;
 import tantros.type.effect.IsWalkable;
 import tantros.type.effect.projector.range.RangeState;
 import tantros.world.blocks.BlockExtended;
-import tantros.world.draw.DrawIfElse;
 import tantros.world.draw.DrawTeamRegion;
 import tantros.world.draw.extended.DrawCommandQueue;
 import tantros.world.draw.extended.DrawMessage;
 import tantros.world.draw.extended.DrawMultiExtended;
 import tantros.world.draw.extended.DrawUnitPointers;
 import tantros.world.draw.linking.*;
+import tantros.world.meta.TantrosStats;
 import tantros.world.meta.placement.NodePlacement;
 
 import java.util.Objects;
 
+import static mindustry.Vars.tilesize;
 import static mindustry.type.ItemStack.with;
 
 public class TantrosLogic {
@@ -96,6 +99,7 @@ public class TantrosLogic {
 
             effect(new IsBuilding());
             effect(new EmitsNumberSetting(beamLinkConfig, outputConfig));
+            effect(new HasSendsSignalsStat(outputConfig, beamLinkConfig));
         }};
 
         signalDirector = new BlockExtended("signal-director"){{
@@ -131,6 +135,8 @@ public class TantrosLogic {
 
             effect(new IsBuilding());
             effect(new ForwardsSignals(beamLinkConfig, outputConfig, inputConfig));
+            effect(new HasSendsSignalsStat(outputConfig, beamLinkConfig));
+            effect(new HasReceivesSignalsStat(inputConfig));
         }};
 
         signalSplitter = new BlockExtended("signal-splitter"){{
@@ -166,6 +172,8 @@ public class TantrosLogic {
 
             effect(new IsBuilding());
             effect(new ForwardsSignals(beamLinkConfig, outputConfig, inputConfig));
+            effect(new HasSendsSignalsStat(outputConfig, beamLinkConfig));
+            effect(new HasReceivesSignalsStat(inputConfig));
         }};
 
         signalRelay = new BlockExtended("signal-relay"){{
@@ -222,6 +230,13 @@ public class TantrosLogic {
                     nodeConfig,
                     graphConfig
             ));
+            effect(new DisplaysStats("relays-signals", (t)->{
+                TantrosStats.displayStat(t, TantrosStats.linkConnections, nodeConfig.connections, StatUnit.none);
+                TantrosStats.displayStat(t, TantrosStats.bandwidth, graphConfig.network.bandwidth, StatUnit.none);
+                TantrosStats.displayStat(t, TantrosStats.linkRange, rangeConfig.maxScale, StatUnit.blocks);
+            }));
+            effect(new HasSendsSignalsStat(outputConfig, beamLinkConfig));
+            effect(new HasReceivesSignalsStat(inputConfig));
 
             placement = new NodePlacement(rangeConfig);
             swapDiagonalPlacement = true;
@@ -305,7 +320,7 @@ public class TantrosLogic {
 
             effect(new IsBuilding());
             effect(new DisplaysSignals(inputConfig));
-
+            effect(new HasReceivesSignalsStat(inputConfig));
         }};
 
         buildingInterface = new BlockExtended("building-interface"){{
@@ -354,6 +369,7 @@ public class TantrosLogic {
 
             effect(new IsBuilding());
             effect(new SensesBuildings(beamLinkConfig, outputConfig));
+            effect(new HasSendsSignalsStat(outputConfig, beamLinkConfig));
 
             rotate  = true;
             rotateDraw = false;
@@ -398,6 +414,8 @@ public class TantrosLogic {
 
             effect(new IsBuilding());
             effect(new ParsesSignals(beamLinkConfig, outputConfig, inputConfig));
+            effect(new HasSendsSignalsStat(outputConfig, beamLinkConfig));
+            effect(new HasReceivesSignalsStat(inputConfig));
 
             rotate  = true;
             rotateDraw = false;
@@ -444,6 +462,8 @@ public class TantrosLogic {
 
             effect(new IsBuilding());
             effect(new OperatesOnSignals(beamLinkConfig, outputConfig, inputConfig, opsConfig));
+            effect(new HasSendsSignalsStat(outputConfig, beamLinkConfig));
+            effect(new HasReceivesSignalsStat(inputConfig));
         }};
 
         signalMerger = new BlockExtended("signal-merger"){{
@@ -485,6 +505,11 @@ public class TantrosLogic {
 
             effect(new IsBuilding());
             effect(new OperatesOnSignals(beamLinkConfig, outputConfig, inputConfig, opsConfig));
+            effect(new DisplaysStats("sends-signals", (t)->{
+                TantrosStats.displayStat(t, TantrosStats.bandwidth, outputConfig.bandwidth, StatUnit.none);
+                TantrosStats.displayStat(t, TantrosStats.beamLinkRange, beamLinkConfig.range, StatUnit.blocks);
+            }));
+            effect(new HasReceivesSignalsStat(inputConfig));
         }};
 
         inhibitorChip = new BlockExtended("inhibitor-chip"){{
@@ -507,12 +532,12 @@ public class TantrosLogic {
 
             effect(new IsBuilding());
             effect(new InhibitsBlocksOnSignal(inputConfig));
+            effect(new HasReceivesSignalsStat(inputConfig));
 
             rotate  = true;
             rotateDrawEditor = false;
             drawArrow = true;
             noUpdateDisabled = false;
-
         }};
 
         //TODO delete this:

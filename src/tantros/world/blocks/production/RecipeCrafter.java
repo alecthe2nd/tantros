@@ -28,10 +28,7 @@ import mindustry.gen.Player;
 import mindustry.gen.Sounds;
 import mindustry.graphics.Pal;
 import mindustry.logic.LAccess;
-import mindustry.type.Item;
-import mindustry.type.ItemStack;
-import mindustry.type.LiquidStack;
-import mindustry.type.PayloadStack;
+import mindustry.type.*;
 import mindustry.ui.Bar;
 import mindustry.ui.Styles;
 import mindustry.world.Block;
@@ -48,12 +45,12 @@ import tantros.content.recipes.TantrosRecipes;
 import tantros.type.Recipe;
 import tantros.type.production.ProduceRecipeDynamic;
 import tantros.ui.UIUtil;
+import tantros.world.blocks.distribution.liquidTransport.Pipeline;
 import tantros.world.consumers.ConsumeRecipesDynamic;
 
 import java.util.Arrays;
 
-import static mindustry.Vars.tilesize;
-import static mindustry.Vars.world;
+import static mindustry.Vars.*;
 
 public class RecipeCrafter extends ProductionBlock {
 
@@ -114,53 +111,19 @@ public class RecipeCrafter extends ProductionBlock {
                     if (b instanceof RecipeCrafterBuild r) return r.currentRecipe();
                     return TantrosRecipes.nothing;
         }, this::recipes, this));
-        //for(Recipe recipe: cons.recipes){
-        //    initRecipe(recipe);
-        //}
 
         super.init();
         removeBar("items");
     }
 
-    public void initRecipe(Recipe recipe){
-        if(recipe.cost.items.size > 0) {
-            this.hasItems = true;
-            this.acceptsItems = true;
-        }
-
-        if(recipe.cost.liquids.size > 0){
-            this.hasLiquids = true;
-        }
-
-        if(recipe.cost.power > 0){
-            if (!this.hasPower) {
-                //consume(cons.powerCons);
-            }
-            this.hasPower = true;
-        }
-
-        if(recipe.output.items.size > 0) {
-            this.hasItems = true;
-        }
-
-        if(recipe.output.liquids.size > 0){
-            this.hasLiquids = true;
-            this.outputsLiquid = true;
-        }
-
-        if(recipe.output.power > 0){
-            this.hasPower = true;
-        }
-    }
-
     @Override
     public boolean rotatedOutput(int fromX, int fromY, Tile destination){
-        if(!(destination.build instanceof Conduit.ConduitBuild)) return false;
+        if(destination.build != null && !(destination.build instanceof Conduit.ConduitBuild || destination.build instanceof Pipeline.PipelineBuild)) return false;
 
-        Building crafter = world.build(fromX, fromY);
-        if(crafter == null) return false;
+        Building build = world.build(fromX, fromY);
+        if(!(build instanceof RecipeCrafterBuild crafter)) return false;
         int relative = Mathf.mod(crafter.relativeTo(destination) - crafter.rotation, 4);
-        for(int dir : liquidOutputDirections){
+        for(int dir : crafter.currentRecipe.liquidOutputDirections){
             if(dir == -1 || dir == relative) return false;
         }
 
@@ -195,27 +158,25 @@ public class RecipeCrafter extends ProductionBlock {
 
     @Override
     public void drawOverlay(float x, float y, int rotation){
-        Seq<LiquidStack> outputLiquids = null;
 
         Building build = Vars.world.buildWorld(x,y);
-        if(build instanceof RecipeCrafterBuild crafter){
+        if(build instanceof RecipeCrafterBuild crafter && crafter.currentRecipe != null){
+            Seq<LiquidStack> outputLiquids;
             Recipe current = crafter.currentRecipe;
-            if(current != null){
-                outputLiquids = current.output.liquids;
-            }
-        }
+            outputLiquids = current.output.liquids;
 
-        for(int i = 0; i < liquidOutputDirections.length; i++){
-            int dir = liquidOutputDirections[i];
-            TextureRegion icon = (outputLiquids != null && outputLiquids.size > i)? outputLiquids.get(i).liquid.fullIcon: Icon.info.getRegion();
+            for(int i = 0; i < current.liquidOutputDirections.length; i++){
+                int dir = current.liquidOutputDirections[i];
+                TextureRegion icon = (outputLiquids != null && outputLiquids.size > i)? outputLiquids.get(i).liquid.fullIcon: Icon.info.getRegion();
 
-            if(dir != -1){
-                Draw.rect(
-                        icon,
-                        x + Geometry.d4x(dir + rotation) * (size * tilesize / 2f + 4),
-                        y + Geometry.d4y(dir + rotation) * (size * tilesize / 2f + 4),
-                        8f, 8f
-                );
+                if(dir != -1){
+                    Draw.rect(
+                            icon,
+                            x + Geometry.d4x(dir + rotation) * (size * tilesize / 2f + 4),
+                            y + Geometry.d4y(dir + rotation) * (size * tilesize / 2f + 4),
+                            8f, 8f
+                    );
+                }
             }
         }
     }
@@ -230,10 +191,7 @@ public class RecipeCrafter extends ProductionBlock {
 
     public class RecipeCrafterBuild extends ProductionBuild implements HeatBlock, HeatConsumer {
 
-        public Recipe currentRecipe = null;
-
-        public float progress;
-        public float warmup;
+        public Recipe currentRecipe = TantrosRecipes.nothing;
 
         //TODO sideHeat could be smooth
         public float[] sideHeat = new float[4];
@@ -278,9 +236,9 @@ public class RecipeCrafter extends ProductionBlock {
             inputHeat = calculateHeat(sideHeat);
 
             //heat approaches target at the same speed regardless of efficiency
-            outputHeat = Mathf.approachDelta(outputHeat, ((currentRecipe != null)? currentRecipe.output.heat: 0f) * efficiency, heatWarmupRate * delta());
+            outputHeat = Mathf.approachDelta(outputHeat, ((currentRecipe == TantrosRecipes.nothing)? currentRecipe.output.heat: 0f) * efficiency, heatWarmupRate * delta());
 
-            if(currentRecipe == null && !recipes.isEmpty()){
+            if((currentRecipe == TantrosRecipes.nothing) && !recipes.isEmpty()){
                 currentRecipe = recipes.first();
             }
 
@@ -356,11 +314,6 @@ public class RecipeCrafter extends ProductionBlock {
             //attempt to prevent wild total liquid fluctuation, at least for crafters
             if(sensor == LAccess.totalLiquids && currentRecipe != null && !currentRecipe.output.liquids.isEmpty()) return liquids.get(currentRecipe.output.liquids.first().liquid);
             return super.sense(sensor);
-        }
-
-        @Override
-        public float progress(){
-            return Mathf.clamp(progress);
         }
 
         @Override
@@ -547,6 +500,16 @@ public class RecipeCrafter extends ProductionBlock {
                         table.row();
                     }
                 }
+            }
+        }
+
+        @Override
+        public int outputsAt(Liquid liquid) {
+            int pos = currentRecipe.output.liquids.indexOf((s)->s.liquid==liquid);
+            if(pos >= 0 && pos < currentRecipe.liquidOutputDirections.length){
+                return currentRecipe.liquidOutputDirections[pos];
+            } else {
+                return -1;
             }
         }
     }

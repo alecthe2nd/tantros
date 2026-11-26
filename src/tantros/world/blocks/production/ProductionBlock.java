@@ -13,6 +13,7 @@ import mindustry.gen.Sounds;
 import mindustry.logic.LAccess;
 import mindustry.type.Item;
 import mindustry.type.ItemStack;
+import mindustry.type.Liquid;
 import mindustry.type.LiquidStack;
 import mindustry.world.Tile;
 import mindustry.world.blocks.heat.HeatBlock;
@@ -264,12 +265,16 @@ public class ProductionBlock extends BlockExtended {
             for( Produce producer: producers) {
                 Seq<LiquidStack> outputLiquids = producer.output(this).liquids;
                 for(int i = 0; i < outputLiquids.size; i++){
-                    int dir = /*liquidOutputDirections.length > i ? liquidOutputDirections[i] :*/ -1;
+                    int dir = outputsAt(outputLiquids.get(i).liquid);
 
                     dumpLiquid(outputLiquids.get(i).liquid, 2f, dir);
                 }
             }
 
+        }
+
+        public int outputsAt(Liquid liquid){
+            return -1;
         }
 
         @Override

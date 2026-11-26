@@ -75,6 +75,11 @@ public class ConsumeRecipesDynamic extends ExtendedConsume {
             if(recipe.cost.power > 0){
                 block.hasPower = true;
             }
+            for(int i : recipe.liquidOutputDirections){
+                if(i == -1) continue;
+                block.rotate = true;
+                block.rotateDraw = false;
+            }
         }
     }
 
