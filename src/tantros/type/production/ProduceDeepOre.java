@@ -3,7 +3,6 @@ package tantros.type.production;
 import arc.Core;
 import arc.math.Mathf;
 import arc.math.Rand;
-import arc.scene.ui.layout.Table;
 import arc.struct.ObjectFloatMap;
 import arc.struct.ObjectIntMap;
 import arc.struct.Seq;
@@ -94,11 +93,6 @@ public class ProduceDeepOre extends Produce{
     }
 
     @Override
-    public void build(ProductionBlock.ProductionBuild build, Table table) {
-
-    }
-
-    @Override
     public void trigger(ProductionBlock.ProductionBuild build) {
         Resource out = output(build);
         int itemSum = 0;
@@ -144,7 +138,7 @@ public class ProduceDeepOre extends Produce{
 
     @Override
     public void setBars(ProductionBlock block) {
-        block.addBar("drillspeed", (ProductionBlock.ProductionBuild e) ->
+        block.addBar("drill-speed", (ProductionBlock.ProductionBuild e) ->
                 new Bar(() -> Core.bundle.format("bar.drillspeed", Strings.fixed(60 / e.currentProductionTime * e.timeScale(), 2)), () -> Pal.ammo, () -> e.warmup));
     }
 

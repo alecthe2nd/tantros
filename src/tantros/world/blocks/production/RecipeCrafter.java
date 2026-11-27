@@ -1,7 +1,6 @@
 package tantros.world.blocks.production;
 
 import arc.Core;
-import arc.func.Cons2;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.TextureRegion;
 import arc.math.Mathf;
@@ -21,7 +20,6 @@ import arc.util.io.Writes;
 import mindustry.Vars;
 import mindustry.content.Fx;
 import mindustry.ctype.ContentType;
-import mindustry.ctype.UnlockableContent;
 import mindustry.entities.Effect;
 import mindustry.entities.units.BuildPlan;
 import mindustry.gen.Building;
@@ -45,7 +43,6 @@ import mindustry.world.meta.BlockFlag;
 import mindustry.world.meta.Stat;
 import tantros.content.recipes.TantrosRecipes;
 import tantros.type.Recipe;
-import tantros.type.blockConfig.BlockConfig;
 import tantros.type.production.ProduceRecipeDynamic;
 import tantros.ui.UIUtil;
 import tantros.world.blocks.distribution.liquidTransport.Pipeline;
@@ -59,9 +56,6 @@ public class RecipeCrafter extends ProductionBlock {
 
     public Seq<Recipe> recipes = new Seq<>();
 
-    /** Liquid output directions, specified in the same order as outputLiquids. Use -1 to dump in every direction. Rotations are relative to block. */
-    public int[] liquidOutputDirections = {-1};
-
     /** if true, crafters with multiple liquid outputs will dump excess when there's still space for at least one liquid type */
     public boolean dumpExtraLiquid = true;
     public boolean ignoreLiquidFullness = false;
@@ -70,7 +64,6 @@ public class RecipeCrafter extends ProductionBlock {
     public Effect updateEffect = Fx.none;
     public float updateEffectChance = 0.04f;
     public float updateEffectSpread = 4f;
-    public float warmupSpeed = 0.019f;
     public float heatWarmupRate = 0.15f;
 
     public DrawBlock drawer = new DrawDefault();
@@ -110,7 +103,7 @@ public class RecipeCrafter extends ProductionBlock {
             if (b instanceof RecipeCrafterBuild r) return r.currentRecipe();
             return TantrosRecipes.nothing;
         }, this::recipes));
-        var cons = this.consume(new ConsumeRecipesDynamic((Building b) -> {
+        this.consume(new ConsumeRecipesDynamic((Building b) -> {
                     if (b instanceof RecipeCrafterBuild r) return r.currentRecipe();
                     return TantrosRecipes.nothing;
         }, this::recipes, this));
@@ -251,12 +244,6 @@ public class RecipeCrafter extends ProductionBlock {
                 if(wasVisible && Mathf.chanceDelta(updateEffectChance)){
                     updateEffect.at(x + Mathf.range(size * updateEffectSpread), y + Mathf.range(size * updateEffectSpread));
                 }
-            }else{
-                //Recipe next = cons.recipes.find(this::isValid);
-                //if(next != null){
-                //    currentRecipe = next;
-                //    progress = 0;
-                //}
             }
             super.updateTile();
         }
@@ -336,13 +323,6 @@ public class RecipeCrafter extends ProductionBlock {
             warmup = read.f();
             outputHeat = read.f();
             currentRecipe = Vars.content.getByID(ContentType.error, read.s());
-        }
-
-        public float warmupTarget(){
-            float target;
-            if(currentRecipe == null) return 0f;
-            target = (currentRecipe.cost.heat > 0)? Mathf.clamp(inputHeat / currentRecipe.cost.heat): 1f;
-            return target;
         }
 
         @Override
@@ -432,8 +412,7 @@ public class RecipeCrafter extends ProductionBlock {
                             }
                         }
 
-                        if (heater instanceof HeatConductor.HeatConductorBuild) {
-                            HeatConductor.HeatConductorBuild cond = (HeatConductor.HeatConductorBuild)heater;
+                        if (heater instanceof HeatConductor.HeatConductorBuild cond) {
                             cond.updateHeat();
                         }
                     }
@@ -478,11 +457,6 @@ public class RecipeCrafter extends ProductionBlock {
 
         @Override
         public void buildConfiguration(Table table){
-
-            //if(currentRecipe == null){
-            //    deselect();
-            //    return;
-            //}
 
             var group = new ButtonGroup<ImageButton>();
             group.setMinCheckCount(0);

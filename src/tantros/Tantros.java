@@ -1,14 +1,11 @@
 package tantros;
 
 import arc.Events;
-import arc.func.Func;
-import arc.func.Func2;
 import arc.util.Log;
 import mindustry.Vars;
 import mindustry.game.EventType;
 import mindustry.game.Team;
 import mindustry.gen.Tex;
-import mindustry.logic.LogicOp;
 import mindustry.mod.*;
 import mindustry.ui.Fonts;
 import mindustry.ui.dialogs.BaseDialog;
@@ -22,7 +19,6 @@ import tantros.content.world.*;
 import tantros.gen.*;
 import tantros.content.recipes.TantrosRecipes;
 import tantros.graphics.TantrosShaders;
-import tantros.logic.operations.VanillaOperation;
 import tantros.mod.ScriptInjector;
 import tantros.net.TantrosCalls;
 import tantros.ui.*;
@@ -32,8 +28,6 @@ import java.lang.reflect.Field;
 import static mindustry.Vars.*;
 
 public class Tantros extends Mod{
-
-    public static float waterToSteamConversion = 2f;
 
     public static ClearPlanetsDialog clearPlanetsDialog;
     public static SignalParserLogicDialog signalParserLogicDialog;
@@ -75,15 +69,11 @@ public class Tantros extends Mod{
         ui.settings.graphics.checkPref("fast-parallax", Vars.mobile);
         ui.settings.graphics.checkPref("drill-assist-indicators", false);
         ui.settings.dev.checkPref("debug-sonar-renderer", false);
-        ui.settings.dev.checkPref("planet-dialog.debug-select", PlanetDialog.debugSelect,(b)->{
-            PlanetDialog.debugSelect = b;
-        });
-        ui.settings.dev.checkPref("planet-dialog.debug-sector-attack-edit", PlanetDialog.debugSectorAttackEdit,(b)->{
-            PlanetDialog.debugSectorAttackEdit = b;
-        });
-        ui.settings.dev.checkPref("planet-dialog.show-sector-numbers", PlanetDialog.debugShowNumbers,(b)->{
-            PlanetDialog.debugShowNumbers = b;
-        });
+        ui.settings.dev.checkPref("planet-dialog.debug-select", PlanetDialog.debugSelect,(b)->
+            PlanetDialog.debugSelect = b
+        );
+        ui.settings.dev.checkPref("planet-dialog.debug-sector-attack-edit", PlanetDialog.debugSectorAttackEdit,(b)-> PlanetDialog.debugSectorAttackEdit = b);
+        ui.settings.dev.checkPref("planet-dialog.show-sector-numbers", PlanetDialog.debugShowNumbers,(b)-> PlanetDialog.debugShowNumbers = b);
 
         TantrosShaders.init();
 
@@ -99,9 +89,7 @@ public class Tantros extends Mod{
                 t.defaults().size(280f, 60f).left();
                 t.button(
                         "@setting.clear-specific-planet",
-                        ()->{
-                            clearPlanetsDialog.show();
-                        }
+                        ()-> clearPlanetsDialog.show()
                 ).marginLeft(4);
             });
         } catch (Exception e){

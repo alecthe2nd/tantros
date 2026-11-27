@@ -2,20 +2,15 @@ package tantros.graphics.overlays;
 
 import arc.Core;
 import arc.Events;
-import arc.func.Boolf;
-import arc.func.Cons;
 import arc.func.Cons2;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Lines;
 import arc.math.Mathf;
-import arc.math.geom.Position;
 import arc.math.geom.QuadTree;
 import arc.math.geom.Rect;
 import arc.math.geom.Vec2;
 import arc.struct.Seq;
-import arc.util.Log;
-import arc.util.Time;
 import arc.util.Tmp;
 import mindustry.Vars;
 import mindustry.game.EventType;
@@ -25,7 +20,6 @@ import mindustry.graphics.Layer;
 import mindustry.world.Tile;
 import tantros.world.BuildingIndexer;
 import tantros.world.blocks.effect.GroundPenetratingRadar;
-import tantros.world.blocks.effect.SonarWrapper;
 import tantros.world.blocks.environment.DeepOreBlock;
 
 import static arc.Core.camera;
@@ -151,7 +145,7 @@ public class SonarTracking extends BuildingIndexer<Building> {
                 for (int j = -range; j < range + 1; j++) {
                     Tile tile = Vars.world.tileWorld(tempPos.x + (i * Vars.tilesize), tempPos.y + (j * Vars.tilesize));
                     if (tile != null) {
-                        if ( tile.within(tempPos, radius) && tile.overlay() != null && tile.overlay() instanceof DeepOreBlock ore) {
+                        if ( tile.within(tempPos, radius) && tile.overlay() != null && tile.overlay() instanceof DeepOreBlock) {
                             effect.get(tile, source);
                         }
                     }
