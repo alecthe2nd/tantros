@@ -9,7 +9,6 @@ import arc.struct.ObjectIntMap;
 import arc.struct.Seq;
 import arc.util.Strings;
 import arc.util.Time;
-import mindustry.Vars;
 import mindustry.game.Team;
 import mindustry.graphics.Pal;
 import mindustry.type.Item;
@@ -24,7 +23,6 @@ import mindustry.world.meta.Stats;
 import tantros.TantrosVars;
 import tantros.type.Resource;
 import tantros.type.blockConfig.DeepDrillConfig;
-import tantros.world.blocks.effect.GroundPenetratingRadar;
 import tantros.world.blocks.environment.DeepOreBlock;
 import tantros.world.blocks.production.ProductionBlock;
 
@@ -156,15 +154,13 @@ public class ProduceDeepOre extends Produce{
             for(Tile other : tile.getLinkedTilesAs(block, tempTiles)){
                 if(config.canMine(other)) {
                     if(!(other.overlay() instanceof DeepOreBlock)) return true;
-                    GroundPenetratingRadar.GroundPenetratingRadarBuild build = TantrosVars.sonarIndexer.get((b) -> other.dst(b) < b.fogRadius() * Vars.tilesize);
-                    if (build != null) return true;
+                    if(TantrosVars.sonarTracking.get(team, other.worldx(), other.worldy())) return true;
                 }
             }
             return false;
         }else{
             if(!(tile.overlay() instanceof DeepOreBlock)) return config.canMine(tile);
-            GroundPenetratingRadar.GroundPenetratingRadarBuild build = TantrosVars.sonarIndexer.get((b) -> tile.dst(b) < b.fogRadius() * Vars.tilesize);
-            return config.canMine(tile) && build != null;
+            return (config.canMine(tile) && TantrosVars.sonarTracking.get(team, tile.worldx(), tile.worldy()));
         }
     }
 }

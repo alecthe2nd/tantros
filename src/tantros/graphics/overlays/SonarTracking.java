@@ -63,7 +63,7 @@ public class SonarTracking extends BuildingIndexer<Building> {
     }
 
     public boolean get(Team team, float x, float y) {
-        return sourceTree.intersect(x, y, 1, 1, (s)->{
+        return sourceTree.intersect(x, y, Vars.tilesize, Vars.tilesize, (s)->{
             s.hitbox(tempRect);
             tempRect.getCenter(tempPos);
             return team == s.team() && tempPos.within(x, y, s.range());

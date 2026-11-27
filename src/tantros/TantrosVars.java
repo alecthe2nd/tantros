@@ -1,29 +1,15 @@
 package tantros;
 
 import arc.Events;
-import arc.func.Func;
-import arc.graphics.g2d.TextureRegion;
-import arc.struct.IntFloatMap;
-import arc.struct.ObjectMap;
-import arc.util.Log;
-import arc.util.Reflect;
 import mindustry.Vars;
 import mindustry.game.EventType;
 import mindustry.game.EventType.*;
-import mindustry.game.Team;
 import mindustry.mod.Mods;
-import mindustry.world.blocks.defense.RegenProjector;
 import tantros.ai.OneTimeSpawner;
 import tantros.ai.spawn.SpawnType;
 import tantros.gen.Burrowerc;
 import tantros.graphics.overlays.SonarTracking;
-import tantros.type.buildingState.CooldownState;
-import tantros.type.buildingState.InputHeatState;
-import tantros.world.BuildingIndexer;
-import tantros.world.RangeIndexer;
-import tantros.world.blocks.BlockExtended;
-import tantros.world.blocks.effect.GroundPenetratingRadar;
-import tantros.world.environment.LocalEnvIndexer;
+import tantros.world.environment.LocalEnvIndexerOld;
 import tantros.world.meta.HealMap;
 
 public class TantrosVars {
@@ -32,11 +18,9 @@ public class TantrosVars {
 
     public static Mods.LoadedMod modWrapper;
 
-    public static LocalEnvIndexer envIndexer = new LocalEnvIndexer();
+    public static LocalEnvIndexerOld envIndexer = new LocalEnvIndexerOld();
 
     public static SonarTracking sonarTracking;
-
-    public static BuildingIndexer<GroundPenetratingRadar.GroundPenetratingRadarBuild> sonarIndexer = new BuildingIndexer<>(GroundPenetratingRadar.GroundPenetratingRadarBuild.class);
 
     public static OneTimeSpawner ambientSpawner;
 
