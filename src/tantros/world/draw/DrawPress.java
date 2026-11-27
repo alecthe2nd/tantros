@@ -10,9 +10,7 @@ import mindustry.gen.Building;
 import mindustry.graphics.Layer;
 import mindustry.world.Block;
 import mindustry.world.draw.DrawBlock;
-import tantros.graphics.DrawPsuedoParrallax;
-
-import static mindustry.Vars.player;
+import tantros.graphics.DrawPseudoParallax;
 
 public class DrawPress extends DrawBlock {
 
@@ -37,8 +35,8 @@ public class DrawPress extends DrawBlock {
         float px = build.x;
         float py = build.y;
         if(parallax) {
-            px = DrawPsuedoParrallax.xHeight(build.x, 0.9f * scaled);
-            py = DrawPsuedoParrallax.yHeight(build.y, 0.9f * scaled);
+            px = DrawPseudoParallax.xHeight(build.x, 0.9f * scaled);
+            py = DrawPseudoParallax.yHeight(build.y, 0.9f * scaled);
         }
         Draw.rect(pressRegion, px, py, build.block.size * Vars.tilesize * fin, build.block.size * Vars.tilesize * fin);
         Draw.z(z);

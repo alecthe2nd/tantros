@@ -12,10 +12,9 @@ import mindustry.Vars;
 import mindustry.graphics.Layer;
 import mindustry.world.Tile;
 import mindustry.world.blocks.environment.SeaBush;
-import tantros.graphics.DrawPsuedoParrallax;
+import tantros.graphics.DrawPseudoParallax;
 
 import static mindustry.Vars.state;
-import static mindustry.Vars.world;
 
 public class TallSeaBush extends SeaBush {
 
@@ -46,8 +45,8 @@ public class TallSeaBush extends SeaBush {
         float height = levels * this.spacing;
         float newDist = (Mathf.pow(Mathf.clamp(tempVec2.set(Core.camera.position).dst(tile)/(height * parallaxRange)) - 1,3) + 1) * spacing * level;
         tempVec2.set(Core.camera.position).sub(tile).nor().scl(-newDist);
-        float stemX = DrawPsuedoParrallax.xHeight(tile.getX(), level * Vars.tilesize);
-        float stemY = DrawPsuedoParrallax.yHeight(tile.getY(),level * Vars.tilesize);
+        float stemX = DrawPseudoParallax.xHeight(tile.getX(), level * Vars.tilesize);
+        float stemY = DrawPseudoParallax.yHeight(tile.getY(),level * Vars.tilesize);
 
         Tile apparentTile = Vars.world.tileWorld(stemX,stemY);
         if(state.rules.limitMapArea && !Rect.contains(state.rules.limitX, state.rules.limitY, state.rules.limitWidth - 1, state.rules.limitHeight - 1, apparentTile.x, apparentTile.y)) return;

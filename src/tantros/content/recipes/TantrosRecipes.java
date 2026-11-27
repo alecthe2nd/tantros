@@ -27,7 +27,6 @@ public class TantrosRecipes {
             siliconOxidization,
             siliconWeaving,
             phaseWeaving,
-            graphitePressing,
             plastaniumCompressing,
             bluecystOilification,
             redcystOilification
@@ -232,23 +231,6 @@ public class TantrosRecipes {
             craftTime = 120f;
         }};
 
-        graphitePressing = new Recipe("graphite-pressing"){{
-            cost = new Resource()
-                    .withItems(ItemStack.with(
-                            Items.coal, 2
-                    ))
-                    .withPower(15/60f);
-
-            output = new Resource()
-                    .withItems(
-                            ItemStack.with(
-                                    Items.graphite, 1f
-                            )
-                    )
-            ;
-            craftTime = 60f;
-        }};
-
         plastaniumCompressing = new Recipe("plastanium-compressing"){{
             cost = new Resource()
                     .withItems(ItemStack.with(
@@ -274,16 +256,19 @@ public class TantrosRecipes {
                     .withItems(ItemStack.with(
                             TantrosItems.bluecyst, 1
                     ))
-                    .withPower(1);
+                    .withPower(1.0f);
 
             output = new Resource()
                     .withLiquids(
                             LiquidStack.with(
-                                    Liquids.oil, 18/60f
+                                    Liquids.oil, 18/60f,
+                                    Liquids.hydrogen, 9/60f
                             )
                     )
             ;
-            craftTime = 60f;
+            craftTime = 20;
+            ignoreLiquidFullness = true;
+            liquidOutputDirections = new int[]{0, 2};
         }};
 
         redcystOilification = new Recipe("redcyst-oilification"){{
@@ -296,11 +281,14 @@ public class TantrosRecipes {
             output = new Resource()
                     .withLiquids(
                             LiquidStack.with(
-                                    Liquids.oil, 18/60f
+                                    Liquids.oil, 18/60f,
+                                    Liquids.ozone, 9/60f
                             )
                     )
             ;
-            craftTime = 60f;
+            craftTime = 20;
+            ignoreLiquidFullness = true;
+            liquidOutputDirections = new int[]{0, 2};
         }};
     }
 }

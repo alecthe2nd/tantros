@@ -11,7 +11,7 @@ import mindustry.Vars;
 import mindustry.graphics.Layer;
 import mindustry.world.Tile;
 import mindustry.world.blocks.environment.SeaBush;
-import tantros.graphics.DrawPsuedoParrallax;
+import tantros.graphics.DrawPseudoParallax;
 
 public class TallSeaBushParrallax extends SeaBush {
 
@@ -41,8 +41,8 @@ public class TallSeaBushParrallax extends SeaBush {
         float height = levels * this.spacing;
         float newDist = (Mathf.pow(Mathf.clamp(tempVec2.set(Core.camera.position).dst(tile)/(height * parallaxRange)) - 1,3) + 1) * spacing * level;
         tempVec2.set(Core.camera.position).sub(tile).nor().scl(-newDist);
-        float stemX = DrawPsuedoParrallax.xHeight(tile.getX(), level * Vars.tilesize);
-        float stemY = DrawPsuedoParrallax.yHeight(tile.getY(),level * Vars.tilesize);
+        float stemX = DrawPseudoParallax.xHeight(tile.getX(), level * Vars.tilesize);
+        float stemY = DrawPseudoParallax.yHeight(tile.getY(),level * Vars.tilesize);
 
 
         int lobes = rand.random(lobesMin, lobesMax);

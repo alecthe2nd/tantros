@@ -6,7 +6,7 @@ import mindustry.Vars;
 
 import static arc.Core.camera;
 
-public class DrawPsuedoParrallax {
+public class DrawPseudoParallax {
 
     // Imaginary height the camera is above the ground.
     // Effects how quickly the parallax effects the apparent length

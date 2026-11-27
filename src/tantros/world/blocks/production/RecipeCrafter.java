@@ -235,12 +235,13 @@ public class RecipeCrafter extends ProductionBlock {
         public void updateTile(){
             inputHeat = calculateHeat(sideHeat);
 
-            //heat approaches target at the same speed regardless of efficiency
-            outputHeat = Mathf.approachDelta(outputHeat, ((currentRecipe == TantrosRecipes.nothing)? currentRecipe.output.heat: 0f) * efficiency, heatWarmupRate * delta());
-
             if((currentRecipe == TantrosRecipes.nothing) && !recipes.isEmpty()){
                 currentRecipe = recipes.first();
             }
+
+            //heat approaches target at the same speed regardless of efficiency
+            outputHeat = Mathf.approachDelta(outputHeat, currentRecipe.output.heat * efficiency, heatWarmupRate * delta());
+
 
             if(efficiency > 0){
 

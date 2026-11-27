@@ -7,13 +7,11 @@ import arc.graphics.g2d.Lines;
 import arc.graphics.g2d.TextureRegion;
 import arc.math.Mathf;
 import arc.math.geom.Position;
-import arc.math.geom.Vec2;
 import arc.struct.FloatSeq;
 import arc.struct.Seq;
 import mindustry.graphics.Drawf;
 
 import static arc.graphics.g2d.Draw.rect;
-import static arc.graphics.g2d.Draw.vert;
 import static mindustry.Vars.renderer;
 
 public class TantrosDraw {
@@ -29,7 +27,7 @@ public class TantrosDraw {
     }
 
     public static void bubble(float x, float y, float lifetime){
-        rect(renderer.bubbles[Math.min((int)(renderer.bubbles.length * Mathf.curveMargin(lifetime, 0.11f, 0.06f)), renderer.bubbles.length - 1)], DrawPsuedoParrallax.xHeight(x, lifetime * 20), DrawPsuedoParrallax.yHeight(y, lifetime * 20));
+        rect(renderer.bubbles[Math.min((int)(renderer.bubbles.length * Mathf.curveMargin(lifetime, 0.11f, 0.06f)), renderer.bubbles.length - 1)], DrawPseudoParallax.xHeight(x, lifetime * 20), DrawPseudoParallax.yHeight(y, lifetime * 20));
     }
 
     public static FloatSeq tmpVertices = new FloatSeq();

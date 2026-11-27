@@ -288,7 +288,7 @@ public class TantrosProduction {
                 requirements(Category.crafting, with(Items.copper, 20, Items.oxide, 10, Items.metaglass, 30));
 
                 addRecipe(TantrosRecipes.carbonOxidization);
-                addRecipe(TantrosRecipes.berylliumOxidization);s
+                addRecipe(TantrosRecipes.berylliumOxidization);
                 size = 3;
                 drawer = new DrawMulti(
                         new DrawRegion("-bottom"),
@@ -395,7 +395,6 @@ public class TantrosProduction {
             requirements(Category.crafting, with(Items.copper, 40, Items.oxide, 20, Items.metaglass, 30));
             addRecipe(TantrosRecipes.bluecystOilification);
             addRecipe(TantrosRecipes.redcystOilification);
-            addRecipe(TantrosRecipes.graphitePressing);
             addRecipe(TantrosRecipes.plastaniumCompressing);
 
             craftEffect = new MultiEffect(
@@ -410,6 +409,8 @@ public class TantrosProduction {
 
             drawer = new DrawMulti(
                     new DrawDefault(),
+                    new DrawRecipeOutput(TantrosRecipes.bluecystOilification),
+                    new DrawRecipeOutput(TantrosRecipes.redcystOilification),
                     new DrawPress(){{
                         parallax = false;
                         initialScale = 0.90f;
