@@ -1,5 +1,6 @@
 package tantros.world.consumers;
 
+import arc.util.pooling.Pools;
 import mindustry.gen.Building;
 import mindustry.world.consumers.Consume;
 import mindustry.world.meta.Stats;
@@ -12,8 +13,6 @@ public class ConsumeEnv extends Consume {
     public LocalEnv env;
     public float multiplier = 1f;
 
-    private LocalEnv tmpEnv = new LocalEnv();
-
     public ConsumeEnv(LocalEnv env){
         this.env = env;
     }
@@ -25,8 +24,10 @@ public class ConsumeEnv extends Consume {
 
     @Override
     public float efficiency(Building build){
-        tmpEnv.replaceWith(TantrosVars.envIndexer.getLocalEnv(build));
-        return (tmpEnv.meets(env))? 1.0f: 0.0f;
+        LocalEnv localEnv = TantrosVars.envTracking.get(build.x, build.y);
+        boolean met = localEnv.meets(env);
+        Pools.free(localEnv);
+        return (met)? 1.0f: 0.0f;
     }
 
     @Override

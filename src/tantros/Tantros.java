@@ -69,6 +69,7 @@ public class Tantros extends Mod{
         ui.settings.graphics.checkPref("fast-parallax", Vars.mobile);
         ui.settings.graphics.checkPref("drill-assist-indicators", false);
         ui.settings.dev.checkPref("debug-sonar-renderer", false);
+        ui.settings.dev.checkPref("debug-env-renderer", false);
         ui.settings.dev.checkPref("planet-dialog.debug-select", PlanetDialog.debugSelect,(b)->
             PlanetDialog.debugSelect = b
         );

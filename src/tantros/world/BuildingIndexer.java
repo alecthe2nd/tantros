@@ -63,7 +63,7 @@ public class BuildingIndexer<E extends Building> extends TileIndexer {
     @Override
     public void onWorldLoadEvent(EventType.WorldLoadEvent event) {
         index.clear();
-        Log.log(Log.LogLevel.info, "Loaded '" , buildType,"' building index");
+        Log.log(Log.LogLevel.info, "Loaded '" + buildType +"' building index");
         for (Tile tile : Vars.world.tiles){
             if (checkTileCondition(tile)){
                 this.add(unpack(tile));

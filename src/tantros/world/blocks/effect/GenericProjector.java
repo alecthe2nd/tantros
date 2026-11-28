@@ -151,6 +151,10 @@ public class GenericProjector extends Block {
             super.read(read, revision);
             warmup = read.f();
         }
+
+        public GenericProjector getBlock(){
+            return GenericProjector.this;
+        }
     }
 
 

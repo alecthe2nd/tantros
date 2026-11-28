@@ -10,6 +10,7 @@ import tantros.ai.spawn.SpawnType;
 import tantros.gen.Burrowerc;
 import tantros.graphics.overlays.SonarTracking;
 import tantros.world.environment.LocalEnvIndexerOld;
+import tantros.world.environment.LocalEnvTracking;
 import tantros.world.meta.HealMap;
 
 public class TantrosVars {
@@ -18,7 +19,7 @@ public class TantrosVars {
 
     public static Mods.LoadedMod modWrapper;
 
-    public static LocalEnvIndexerOld envIndexer = new LocalEnvIndexerOld();
+    public static LocalEnvTracking envTracking;
 
     public static SonarTracking sonarTracking;
 
@@ -29,6 +30,8 @@ public class TantrosVars {
     public static void load(Tantros mod){
         thisMod = mod;
         modWrapper = Vars.mods.getMod(mod.getClass());
+
+        envTracking = new LocalEnvTracking();
 
         sonarTracking = new SonarTracking();
         ambientSpawner = new OneTimeSpawner(){{
