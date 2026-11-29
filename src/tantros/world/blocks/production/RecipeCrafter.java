@@ -79,7 +79,7 @@ public class RecipeCrafter extends ProductionBlock {
         flags = EnumSet.of(BlockFlag.factory);
         drawArrow = false;
         configurable = true;
-        config(Recipe.class, (RecipeCrafter.RecipeCrafterBuild build, Recipe recipe) -> build.currentRecipe = recipe);
+        config(Recipe.class, (RecipeCrafter.RecipeCrafterBuild build, Recipe recipe) -> build.currentRecipe = (recipe == null)? TantrosRecipes.nothing: recipe);
         configClear((RecipeCrafter.RecipeCrafterBuild build) -> {
             Recipe next = recipes.find(build::isValid);
             if(next != null){
@@ -323,6 +323,7 @@ public class RecipeCrafter extends ProductionBlock {
             warmup = read.f();
             outputHeat = read.f();
             currentRecipe = Vars.content.getByID(ContentType.error, read.s());
+            if(currentRecipe == null) currentRecipe = TantrosRecipes.nothing;
         }
 
         @Override
