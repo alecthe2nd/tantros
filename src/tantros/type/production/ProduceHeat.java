@@ -21,7 +21,7 @@ public class ProduceHeat extends Produce{
     @Override
     public Resource output(ProductionBlock.ProductionBuild build) {
         cache.clear();
-        OutputHeatState outputHeat = build.getState(OutputHeatState.class);
+        OutputHeatState outputHeat = build.getState(OutputHeatState.class, productionConfig.outputName);
         if(outputHeat == null) return cache;
         cache.withHeat(outputHeat.heat);
         return cache;
@@ -30,7 +30,7 @@ public class ProduceHeat extends Produce{
     @Override
     public void apply(ProductionBlock block) {
         block.putBlockConfig(productionConfig);
-        block.postStateRequest(OutputHeatState::new);
+        productionConfig.outputName = block.postStateRequest(OutputHeatState::new, "ProduceHeatOutput");
     }
 
     @Override

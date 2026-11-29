@@ -1,9 +1,7 @@
 package tantros.world.consumers;
 
 import arc.Core;
-import arc.math.Mathf;
 import arc.scene.ui.layout.Table;
-import mindustry.content.Blocks;
 import mindustry.graphics.Pal;
 import mindustry.ui.Bar;
 import mindustry.world.meta.Stat;
@@ -13,7 +11,7 @@ import tantros.type.buildingState.AttributeState;
 import tantros.ui.UIUtil;
 import tantros.world.blocks.BlockExtended;
 
-public class ConsumeAttributeTile extends ExtendedConsume{
+public class ConsumeAttributeTile extends ExtendedOnlyConsume {
 
     public AttributeConfig config;
 

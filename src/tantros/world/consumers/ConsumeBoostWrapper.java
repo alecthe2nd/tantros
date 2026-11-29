@@ -15,7 +15,7 @@ import mindustry.world.meta.Stats;
 import tantros.world.blocks.BlockExtended;
 import tantros.world.meta.TantrosStats;
 
-public class ConsumeBoostWrapper extends ExtendedConsume{
+public class ConsumeBoostWrapper extends ExtendedOnlyConsume {
 
     public Consume wrapped;
 

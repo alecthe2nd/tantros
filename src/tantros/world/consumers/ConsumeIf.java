@@ -1,11 +1,9 @@
 package tantros.world.consumers;
 
 import arc.func.Boolf;
-import arc.scene.ui.layout.Table;
-import mindustry.world.meta.Stats;
 import tantros.world.blocks.BlockExtended;
 
-public class ConsumeIf extends ExtendedConsume{
+public class ConsumeIf extends ExtendedOnlyConsume {
 
     protected Boolf<BlockExtended.BuildExtended> condition;
 

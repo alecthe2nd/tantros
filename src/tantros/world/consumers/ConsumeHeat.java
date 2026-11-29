@@ -7,7 +7,7 @@ import tantros.type.blockConfig.HeatConsumptionConfig;
 import tantros.type.buildingState.InputHeatState;
 import tantros.world.blocks.BlockExtended;
 
-public class ConsumeHeat extends ExtendedConsume {
+public class ConsumeHeat extends ExtendedOnlyConsume {
 
     public HeatConsumptionConfig config;
 
@@ -17,7 +17,7 @@ public class ConsumeHeat extends ExtendedConsume {
 
     @Override
     public void apply(BlockExtended block) {
-        block.postStateRequest(InputHeatState::new);
+        config.inputName = block.postStateRequest(InputHeatState::new, "InputHeat");
         block.putBlockConfig(config);
     }
 

@@ -24,6 +24,8 @@ public class DrawHeatOutputExtended extends DrawBlockExtended {
     public int rotOffset = 0;
     public boolean drawGlow = true;
 
+    public String topName = "top";
+
     public DrawHeatOutputExtended(){}
 
     public DrawHeatOutputExtended(int rotOffset, boolean drawGlow){
@@ -88,8 +90,8 @@ public class DrawHeatOutputExtended extends DrawBlockExtended {
     public void load(Block block){
         heat = Core.atlas.find(block.name + "-heat");
         glow = Core.atlas.find(block.name + "-glow");
-        top1 = Core.atlas.find(block.name + "-top1");
-        top2 = Core.atlas.find(block.name + "-top2");
+        top1 = Core.atlas.find(block.name + "-" + topName + "1");
+        top2 = Core.atlas.find(block.name + "-" + topName + "2");
     }
 
     //TODO currently no icons due to concerns with rotation

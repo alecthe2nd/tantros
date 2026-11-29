@@ -70,7 +70,6 @@ public class RelaysSignals implements BlockEffect {
         updateTimer = block.timers++;
         this.nodeLinkConfig.nodeLinkName = block.postStateRequest(()->new NodeLinkState(nodeLinkConfig), "RelayNodeLinks", NodeLinkState.class, Seq.with(Integer.class, Point2[].class));
         this.signalInputConfig.inputStateName = block.postStateRequest(()->new SignalInputState(signalInputConfig), "SignalInput", SignalInputState.class, Seq.with(UpdateSignal.class));
-        beamLinkConfig.beamStateName = block.postStateRequest(()->new BeamLinkState(beamLinkConfig), "SignalBeams");
         if(beamLinkConfig.condition == BeamLinkConfig.defaultCondition) beamLinkConfig.condition = logicLinkable;
         this.signalGraphConfig.graphStateName = block.postStateRequest(()->new SignalGraphState(signalGraphConfig), "SignalGraph");
     }

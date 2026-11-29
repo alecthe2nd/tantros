@@ -2,12 +2,8 @@ package tantros.type.effect.projector.mend;
 
 import arc.math.Mathf;
 import arc.scene.ui.layout.Table;
-import arc.util.Time;
-import arc.util.Tmp;
 import mindustry.content.Fx;
 import mindustry.gen.Building;
-import mindustry.world.Block;
-import mindustry.world.consumers.Consume;
 import mindustry.world.meta.Stat;
 import mindustry.world.meta.StatUnit;
 import mindustry.world.meta.StatValues;
@@ -20,11 +16,9 @@ import tantros.type.effect.StatDisplayEffect;
 import tantros.type.effect.projector.range.RangeConfig;
 import tantros.type.effect.projector.range.RangeState;
 import tantros.world.blocks.BlockExtended;
-import tantros.world.consumers.ExtendedConsume;
 
 import static tantros.world.meta.TantrosStats.displayStat;
 
-import static mindustry.Vars.indexer;
 import static mindustry.Vars.tilesize;
 
 public class HealsInRangeWithPulses extends StatDisplayEffect implements BlockEffect {

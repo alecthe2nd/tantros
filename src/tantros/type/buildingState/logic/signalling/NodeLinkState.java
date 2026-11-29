@@ -4,7 +4,6 @@ import arc.func.Cons;
 import arc.math.geom.Point2;
 import arc.struct.Bits;
 import arc.struct.IntSeq;
-import arc.struct.Seq;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
 import mindustry.Vars;
@@ -81,21 +80,17 @@ public class NodeLinkState implements LinkState {
             }
             boolean contains = links.contains(integer), valid = other != null && this.validLink(owner, other);
             boolean wouldAcceptLink = links.size < nodeConfig.connections && ((!nodeConfig.syncedLink || otherLink == null) || otherLink.links.size < otherLink.nodeConfig.connections);
-            if(contains){
+            if(contains && other != null){
                 //unlink
-                removed.add(integer);
-                links.removeValue(integer);
+                remove(other.pos());
                 if(otherLink != null){
-                    otherLink.links.removeValue(owner.pos());
-                    removed.add(owner.pos());
+                    otherLink.remove(owner.pos());
                 }
                 dirty = true;
             }else if(valid && wouldAcceptLink){
-                added.add(other.pos());
-                links.addUnique(other.pos());
+                add(other.pos());
                 if(otherLink != null){
-                    otherLink.links.addUnique(owner.pos());
-                    added.add(owner.pos());
+                    otherLink.add(owner.pos());
                 }
                 dirty = true;
             }
@@ -140,17 +135,19 @@ public class NodeLinkState implements LinkState {
 
     @Override
     public void read(Reads read) {
+        links.clear();
         int size  = read.i();
         for(int i = 0; i < size; i++){
-            links.add(read.i());
+            add(read.i());
         }
     }
 
     @Override
     public void readSchematic(BlockExtended.BuildExtended build, CopySchematicState.PointReads read) {
+        links.clear();
         int size  = read.i();
         for(int i = 0; i < size; i++){
-            links.add(read.point().add(build.tile.x, build.tile.y).pack());
+            add(read.point().add(build.tile.x, build.tile.y).pack());
         }
     }
 
@@ -243,5 +240,14 @@ public class NodeLinkState implements LinkState {
             return tile != null && tile.isInsulated();
         });
     }
-    protected static final Seq<Building> tempBuilds = new Seq<>();
+
+    public void add(int i){
+        added.addUnique(i);
+        links.addUnique(i);
+    }
+
+    public void remove(int i){
+        links.removeValue(i);
+        removed.addUnique(i);
+    }
 }

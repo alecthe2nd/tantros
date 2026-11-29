@@ -2,13 +2,15 @@ package tantros.type.blockConfig;
 
 public class HeatConsumptionConfig implements BlockConfig{
 
-    public float minimumHeat = 0;
+    public float minimumHeat;
 
-    public float heatPerEfficiency = 1;
+    public float heatPerEfficiency;
 
-    public float maximumHeat = 4;
+    public float maximumHeat;
 
     public float overheatScale = 1;
+
+    public String inputName = "";
 
     public HeatConsumptionConfig(float heatPerEfficiency) {
         this(heatPerEfficiency, 4);

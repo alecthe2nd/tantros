@@ -1,12 +1,10 @@
 package tantros.type.buildingState.drills;
 
 import arc.func.Boolf;
-import arc.func.Boolp;
 import arc.math.Rand;
 import arc.struct.ObjectIntMap;
 import arc.struct.Seq;
 import arc.util.Nullable;
-import mindustry.content.Items;
 import mindustry.type.Item;
 import mindustry.world.Tile;
 import tantros.type.blockConfig.DrillConfig;
@@ -36,11 +34,6 @@ public class FloorOreState implements BuildingState {
     @Override
     public void initState(BlockExtended ownerType, BlockExtended.BuildExtended owner) {
         oreCount.clear();
-    }
-
-    @Override
-    public void update(BlockExtended ownerType, BlockExtended.BuildExtended owner) {
-
     }
 
     public void rebuildOres(BlockExtended.BuildExtended owner){
@@ -100,7 +93,7 @@ public class FloorOreState implements BuildingState {
 
     public Item selectRandomOre(Rand random){
         if(this.totalOres < 1) return null;
-        int step = (this.totalOres == 1)? 0: random.nextInt(0, this.totalOres - 1);
+        int step = (this.totalOres == 1)? 0: random.nextInt(0, this.totalOres);
         int index = 0;
         for(ObjectIntMap.Entry<Item> entry : this.oreCount.entries()){
             if(step >= index  && step < entry.value + index){

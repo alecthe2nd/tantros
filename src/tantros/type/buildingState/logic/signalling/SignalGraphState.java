@@ -2,8 +2,6 @@ package tantros.type.buildingState.logic.signalling;
 
 import arc.util.Log;
 import arc.util.pooling.Pools;
-import mindustry.Vars;
-import mindustry.world.Tile;
 import tantros.logic.SignalGraph;
 import tantros.type.blockConfig.logic.SignalGraphConfig;
 import tantros.type.buildingState.BuildingState;
