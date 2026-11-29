@@ -32,6 +32,7 @@ import tantros.world.blocks.production.ProductionBlock;
 import tantros.world.consumers.ConsumeAttributeTile;
 import tantros.world.consumers.ConsumeBoostWrapper;
 import tantros.world.consumers.ConsumeHeat;
+import tantros.world.consumers.ConsumeItemPile;
 import tantros.world.draw.DrawIconOverride;
 import tantros.world.draw.DrawLight;
 import tantros.world.draw.DrawPress;
@@ -55,6 +56,7 @@ public class TantrosProduction {
             nanostructureWeaver,
             electrolysisChamber,
             cystCombustionHeater,
+            bulkFurnaceHeater,
             geothermalHeater,
             hydrogenCatalysisHeater,
             sealedElectricHeater,
@@ -155,7 +157,6 @@ public class TantrosProduction {
                 requirements(Category.crafting, with(Items.copper, 20, Items.oxide, 10, Items.metaglass, 30));
                 craftEffect = new MultiEffect(TantrosFx.parallaxBubble);
 
-                //addRecipe(TantrosRecipes.hydrogenCombustion);
                 size = 1;
                 drawer = new DrawMultiExtended(
                         new DrawRegion("-bottom"),
@@ -195,6 +196,58 @@ public class TantrosProduction {
                 drawArrow = true;
             }
         };
+
+        bulkFurnaceHeater = new ProductionBlock("bulk-furnace-heater"){{
+            requirements(Category.crafting, with(Items.titanium, 60, Items.copper, 30, Items.oxide, 50, Items.metaglass, 20));
+
+            craftEffect = new MultiEffect(TantrosFx.parallaxBubble);
+
+            size = 3;
+
+            squareSprite = false;
+            drawer = new DrawMultiExtended(
+                    new DrawRegion("-bottom"),
+                    new DrawWarmupRegion(){{
+                        color = Pal.darkFlame;
+                    }},
+                    new DrawParticles(){{
+                        color = Color.valueOf("ed8e38");
+                        reverse = true;
+                        particleSize = 2f;
+                        particles = 20;
+                        particleRad = 4f;
+                        particleLife = 60f;
+                    }},
+                    new DrawDefault(),
+                    new DrawHeatOutputExtended(){{
+                        glowMult = 1.8f;
+                        topName = "heat-output";
+                    }},
+                    new DrawLight()
+            );
+            itemCapacity = 50;
+            liquidCapacity = 50;
+
+            ambientSound = Sounds.loopFire;
+            emitLight = true;
+
+            consume(new ConsumeItemPile(
+                    (i)->i.flammability > 0,
+                    (i)->i.flammability
+            ));
+
+            consumeLiquid(Liquids.ozone, 50/60f);
+
+            HeatProductionConfig config = new HeatProductionConfig();
+            config.heatOutput = 50;
+            config.sideOutputs[0] = 1;
+            produce(new ProduceHeat(config));
+            productionTime = 2f;
+
+            rotate = true;
+            rotateDraw = false;
+            drawArrow = true;
+        }};
 
         geothermalHeater = new ProductionBlock("geothermal-heater"){{
             requirements(Category.crafting, with(Items.oxide, 50, Items.copper, 15));

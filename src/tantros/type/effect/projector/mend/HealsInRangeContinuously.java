@@ -38,7 +38,7 @@ public class HealsInRangeContinuously extends StatDisplayEffect implements Block
         this.targetsConfig = new BuildingTargetsConfig();
         this.targetsConfig.refreshEachTick = false;
         this.targetsConfig.refreshTime = 10;
-        this.bundle = "heals-in-range-continuously";
+        this.bundle = "block-ability.heals-in-range-continuously";
     }
 
     public HealsInRangeContinuously(MendConfig mendConfig, RangeConfig rangeConfig, BuildingTargetsConfig targetsConfig){
@@ -74,7 +74,7 @@ public class HealsInRangeContinuously extends StatDisplayEffect implements Block
                     )
             );
         }
-        TantrosStats.displayStat(t, Stat.range, rangeConfig.maxScale * tilesize, StatUnit.blocks);
+        TantrosStats.displayStat(t, Stat.range, rangeConfig.maxScale / tilesize, StatUnit.blocks);
     }
 
     @Override

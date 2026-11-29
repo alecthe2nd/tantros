@@ -19,6 +19,7 @@ public class Operations {
     public static final Operation
 
             none = new AnyOperation("none", (p)->null),
+            inv = new UnaryOperation<Double>("inv", Double.class, (d)->(d == 0)? 1D: 0D),
 
             add = namedAll.get("+"),
             sub = namedAll.get("-"),

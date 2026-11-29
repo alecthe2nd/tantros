@@ -6,7 +6,7 @@ import arc.struct.Seq;
 
 public class UnaryOperation<T> extends Operation {
 
-    public final Class<T> type;
+    Class<T> type;
 
     Func<T, Object> operation;
 
@@ -19,11 +19,14 @@ public class UnaryOperation<T> extends Operation {
 
     @Override
     public boolean acceptsParams(Seq<Object> params) {
-        return false;
+        if(params.size != 1) return false;
+        Object paramRaw = params.first();
+        return type.isInstance(paramRaw);
     }
 
     @Override
     public Object operate(Seq<Object> params) {
-        return null;
+        if(params.size != 1) return null;
+        return operation.get(type.cast(params.first()));
     }
 }

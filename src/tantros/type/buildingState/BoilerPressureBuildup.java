@@ -31,8 +31,11 @@ public class BoilerPressureBuildup implements BuildingState{
     public void update(BlockExtended ownerType, BlockExtended.BuildExtended owner) {
 
 
-        if (overflow < 0.0001f) {
+        if (Mathf.zero(overflow)) {
             pressure = Mathf.lerpDelta(pressure, 0, boilerConfig.pressureRelief);
+            if(pressure < boilerConfig.pressureRelief) pressure = 0;
+        } else {
+            pressure = pressure + overflow;
         }
 
         pressure = Math.min(Math.max(pressure,0), boilerConfig.pressureCapacity);
@@ -55,7 +58,6 @@ public class BoilerPressureBuildup implements BuildingState{
     @Override
     public void onOverflow(Object resource) {
         if(resource instanceof LiquidStack liquidOverflow){
-            pressure = Math.min(pressure + liquidOverflow.amount, boilerConfig.pressureCapacity);
             overflow += liquidOverflow.amount;
         }
     }

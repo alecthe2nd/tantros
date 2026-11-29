@@ -63,8 +63,12 @@ public class ParsesSignals implements BlockEffect {
 
                 Object out = parse(build, in, sense);
 
-                if(out instanceof Double d && LVar.invalid(d)){
-                    out = null;
+                if(out instanceof Integer i) out = i.doubleValue();
+                if(out instanceof Float f) out = f.doubleValue();
+
+                if(out instanceof Double d){
+                    if (LVar.invalid(d)) out = null;
+                    if(Mathf.zero(d)) out = 0D;
                 }
 
                 Object prev = null;

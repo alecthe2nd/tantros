@@ -41,7 +41,7 @@ public class HealsInRangeWithPulses extends StatDisplayEffect implements BlockEf
         this.targetsConfig = new BuildingTargetsConfig();
         this.targetsConfig.refreshEachTick = false;
         this.targetsConfig.refreshTime = 10;
-        this.bundle = "heals-in-range-with-pulses";
+        this.bundle = "block-ability.heals-in-range-with-pulses";
     }
 
     public HealsInRangeWithPulses(RangeConfig rangeConfig, BuildingTargetsConfig targetsConfig, MendConfig mendConfig, ProgressTimerConfig progressConfig) {
@@ -84,7 +84,7 @@ public class HealsInRangeWithPulses extends StatDisplayEffect implements BlockEf
                     )
             );
         }
-        displayStat(t, Stat.range, rangeConfig.maxScale * tilesize, StatUnit.blocks);
+        displayStat(t, Stat.range, rangeConfig.maxScale / tilesize, StatUnit.blocks);
     }
 
     @Override

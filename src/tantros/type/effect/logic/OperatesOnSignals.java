@@ -70,7 +70,6 @@ public class OperatesOnSignals implements BlockEffect {
 
                 if(failed){
                     outputState.stopSignal(layer);
-                    Fx.freezing.create(build.x, build.y, 0, Color.white, null);
                 } else{
                     Object prev = outputState.get(layer);
                     Object output = null;
@@ -79,10 +78,8 @@ public class OperatesOnSignals implements BlockEffect {
                     }
                     if(output == null){
                         outputState.stopSignal(layer);
-                        Fx.despawn.create(build.x, build.y, 0, Color.white, null);
                     } else if(!output.equals(prev)) {
                         outputState.startSignal(build, output, layer);
-                        Fx.attackCommand.create(build.x, build.y, 0, Color.white, null);
                     }
                 }
             });
