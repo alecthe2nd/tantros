@@ -2,16 +2,14 @@ package tantros.type.units;
 
 import static mindustry.Vars.*;
 
+import arc.Core;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Lines;
+import arc.graphics.g2d.TextureRegion;
 import arc.struct.Seq;
-import arc.util.Align;
-import mindustry.Vars;
 import mindustry.ai.types.CommandAI;
 import mindustry.content.StatusEffects;
 import mindustry.entities.bullet.BulletType;
-import mindustry.entities.units.AIController;
-import mindustry.game.Team;
 import mindustry.gen.Bullet;
 import mindustry.gen.Player;
 import mindustry.gen.Unit;
@@ -23,7 +21,6 @@ import static tantros.ai.TantrosUnitCommands.*;
 import tantros.gen.Burrowerc;
 import tantros.graphics.TantrosLayers;
 import tantros.graphics.TantrosPal;
-import tantros.ui.TantrosFonts;
 
 public class BurrowerUnitType extends UnitType {
 
@@ -38,12 +35,20 @@ public class BurrowerUnitType extends UnitType {
         super(name);
     }
 
-    private static Seq<BulletType> tempBullSeq = new Seq<>();
+    private static final Seq<BulletType> tempBullSeq = new Seq<>();
+
+    public TextureRegion minimapDisplay;
 
     @Override
     public void init() {
         super.init();
         commands.add(burrowCommand);
+    }
+
+    @Override
+    public void load() {
+        super.load();
+        this.minimapDisplay = Core.atlas.find("clear-effect");
     }
 
     @Override

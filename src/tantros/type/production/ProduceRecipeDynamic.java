@@ -58,11 +58,6 @@ public class ProduceRecipeDynamic extends Produce{
     }
 
     @Override
-    public void build(ProductionBlock.ProductionBuild build, Table table) {
-
-    }
-
-    @Override
     public void trigger(ProductionBlock.ProductionBuild build) {
         if(!isActive.get()) return;
         Recipe current = recipe.get(build);

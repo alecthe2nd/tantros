@@ -2,7 +2,6 @@ package tantros.logic.operations;
 
 import arc.struct.ObjectMap;
 import arc.struct.Seq;
-import arc.util.Log;
 import mindustry.logic.LogicOp;
 
 public class Operations {

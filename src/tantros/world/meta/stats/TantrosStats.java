@@ -1,7 +1,6 @@
-package tantros.world.meta;
+package tantros.world.meta.stats;
 
 import arc.Core;
-import arc.scene.Element;
 import arc.scene.ui.Image;
 import arc.scene.ui.Label;
 import arc.scene.ui.layout.Cell;

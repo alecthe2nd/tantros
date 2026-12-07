@@ -6,7 +6,7 @@ import tantros.type.blockConfig.logic.BeamLinkConfig;
 import tantros.type.blockConfig.logic.SignalOutputConfig;
 import tantros.type.effect.StatDisplayEffect;
 import tantros.world.blocks.BlockExtended;
-import tantros.world.meta.TantrosStats;
+import tantros.world.meta.stats.TantrosStats;
 
 public class HasSendsSignalsStat extends StatDisplayEffect {
 

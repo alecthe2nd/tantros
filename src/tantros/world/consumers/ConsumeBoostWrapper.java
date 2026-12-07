@@ -13,7 +13,7 @@ import mindustry.world.meta.StatCat;
 import mindustry.world.meta.StatValue;
 import mindustry.world.meta.Stats;
 import tantros.world.blocks.BlockExtended;
-import tantros.world.meta.TantrosStats;
+import tantros.world.meta.stats.TantrosStats;
 
 public class ConsumeBoostWrapper extends ExtendedOnlyConsume {
 

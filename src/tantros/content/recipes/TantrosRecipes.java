@@ -261,7 +261,7 @@ public class TantrosRecipes {
             output = new Resource()
                     .withLiquids(
                             LiquidStack.with(
-                                    Liquids.oil, 18/60f,
+                                    Liquids.oil, 2/60f,
                                     Liquids.hydrogen, 9/60f
                             )
                     )
@@ -281,7 +281,7 @@ public class TantrosRecipes {
             output = new Resource()
                     .withLiquids(
                             LiquidStack.with(
-                                    Liquids.oil, 18/60f,
+                                    Liquids.oil, 2/60f,
                                     Liquids.ozone, 9/60f
                             )
                     )

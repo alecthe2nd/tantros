@@ -12,6 +12,7 @@ import mindustry.ui.dialogs.BaseDialog;
 import mindustry.ui.dialogs.PlanetDialog;
 import mindustry.ui.dialogs.SettingsMenuDialog;
 import tantros.ai.TantrosUnitCommands;
+import tantros.ai.TantrosUnitStances;
 import tantros.content.TantrosUnitTypes;
 import tantros.content.blocks.*;
 import tantros.content.planets.*;
@@ -29,6 +30,8 @@ import static mindustry.Vars.*;
 
 public class Tantros extends Mod{
 
+    public static RecipePlacementFragmentHook recipePlacementFragmentHook = new RecipePlacementFragmentHook();
+
     public static ClearPlanetsDialog clearPlanetsDialog;
     public static SignalParserLogicDialog signalParserLogicDialog;
     public static SignalOperationDialog signalOperationDialog;
@@ -36,6 +39,8 @@ public class Tantros extends Mod{
 
 
     public Tantros(){
+        recipePlacementFragmentHook.load();
+
         Events.on(EventType.ClientLoadEvent.class, e -> {
             TantrosFonts.loadFonts();
             TantrosTex.load();
@@ -50,6 +55,7 @@ public class Tantros extends Mod{
         TantrosVars.load(this);
         TantrosItems.load();
         TantrosLiquids.load();
+        TantrosUnitStances.load();
         TantrosUnitCommands.load();
         TantrosUnitTypes.load();
         TantrosRecipes.load();

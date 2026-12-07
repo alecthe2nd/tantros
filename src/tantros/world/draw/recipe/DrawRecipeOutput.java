@@ -1,6 +1,9 @@
 package tantros.world.draw.recipe;
 
 import arc.struct.Seq;
+import arc.util.Eachable;
+import mindustry.entities.units.BuildPlan;
+import mindustry.world.Block;
 import mindustry.world.draw.DrawBlock;
 import mindustry.world.draw.DrawMulti;
 import tantros.type.Recipe;
@@ -28,5 +31,12 @@ public class DrawRecipeOutput extends DrawIf {
             }
         }
         return new DrawMulti(drawBlocks);
+    }
+
+    @Override
+    public void drawPlan(Block block, BuildPlan plan, Eachable<BuildPlan> list) {
+        if(recipe == plan.config){
+            super.drawPlan(block, plan, list);
+        }
     }
 }

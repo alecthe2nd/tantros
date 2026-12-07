@@ -15,7 +15,7 @@ import tantros.type.effect.StatDisplayEffect;
 import tantros.type.effect.projector.range.RangeConfig;
 import tantros.type.effect.projector.range.RangeState;
 import tantros.world.blocks.BlockExtended;
-import tantros.world.meta.TantrosStats;
+import tantros.world.meta.stats.TantrosStats;
 
 import static mindustry.Vars.*;
 

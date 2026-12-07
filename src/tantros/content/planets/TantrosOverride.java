@@ -34,7 +34,6 @@ public class TantrosOverride {
         TantrosLoadouts.load();
         Planets.tantros.generator = new TantrosPlanetGenerator();
         Planets.tantros.generator.defaultLoadout = TantrosLoadouts.basicShell;
-        applyUnitFilterToTurrets(NonBurrowedFilter::new);
     }
 
     public static void applyUnitFilterToTurrets( Prov<UnitFilter> filterSource){

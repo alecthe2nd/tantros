@@ -7,7 +7,6 @@ import arc.struct.Seq;
 import arc.util.Eachable;
 import mindustry.entities.units.BuildPlan;
 import mindustry.gen.Building;
-import mindustry.gen.Sounds;
 import mindustry.graphics.Pal;
 import mindustry.ui.Bar;
 import mindustry.world.Block;
@@ -16,7 +15,7 @@ import mindustry.world.draw.DrawDefault;
 import mindustry.world.meta.Stat;
 import mindustry.world.meta.StatUnit;
 import tantros.world.blocks.distribution.BoostPneumatic;
-import tantros.world.meta.TantrosStats;
+import tantros.world.meta.stats.TantrosStats;
 
 public class FacingPressureBooster extends Block {
 

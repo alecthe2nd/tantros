@@ -5,10 +5,9 @@ import arc.math.Mathf;
 import mindustry.gen.Building;
 import mindustry.graphics.Pal;
 import mindustry.ui.Bar;
-import mindustry.world.blocks.distribution.DuctRouter;
 import mindustry.world.blocks.distribution.OverflowDuct;
 import mindustry.world.meta.StatUnit;
-import tantros.world.meta.TantrosStats;
+import tantros.world.meta.stats.TantrosStats;
 
 public class BoostOverflowDuct extends OverflowDuct {
 

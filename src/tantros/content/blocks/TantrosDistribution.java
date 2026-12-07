@@ -214,15 +214,15 @@ public class TantrosDistribution {
         }};
 
         metaglassPipeline = new Pipeline("metaglass-pipeline"){{
-            requirements(Category.liquid, with(Items.metaglass, 3, Items.graphite, 1));
+            requirements(Category.liquid, with(Items.metaglass, 3, Items.oxide, 1));
             health = 70;
             speed = 160f;
             leaks = false;
-            liquidCapacity = 15;
+            liquidCapacity = 30;
         }};
 
         metaglassPipelineBridge = new PipelineBridge("metaglass-pipeline-bridge"){{
-            requirements(Category.liquid, with(Items.metaglass, 3, Items.graphite, 2, Items.oxide, 3));
+            requirements(Category.liquid, with(Items.metaglass, 3, Items.oxide, 3));
             range = 4;
             hasPower = false;
             liquidCapacity = metaglassPipeline.liquidCapacity*2;
@@ -235,7 +235,7 @@ public class TantrosDistribution {
         }};
 
         metaglassPipelineRouter = new PipelineRouter("metaglass-pipeline-router"){{
-            requirements(Category.liquid, with(Items.metaglass, 3, Items.graphite, 2));
+            requirements(Category.liquid, with(Items.metaglass, 3, Items.oxide, 2));
             health = 85;
             speed = 160f;
             liquidCapacity=metaglassPipeline.liquidCapacity;
@@ -243,7 +243,7 @@ public class TantrosDistribution {
         }};
 
         metaglassLiquidContainer = new PipelineTank("metaglass-liquid-container"){{
-            requirements(Category.liquid, with(Items.metaglass, 30, Items.graphite, 20, Items.oxide, 16));
+            requirements(Category.liquid, with(Items.metaglass, 30, Items.oxide, 36));
             health = 60 * 4;
             speed = 160f;
             liquidCapacity = metaglassPipeline.liquidCapacity*4*10;
@@ -252,7 +252,7 @@ public class TantrosDistribution {
         }};
 
         metaglassLiquidTank = new PipelineTank("metaglass-liquid-tank"){{
-            requirements(Category.liquid, with(Items.metaglass, 90, Items.graphite, 70, Items.oxide, 36));
+            requirements(Category.liquid, with(Items.metaglass, 90, Items.oxide, 106));
             health = 55 * 9;
             speed = 160f;
             liquidCapacity = metaglassPipeline.liquidCapacity*9*15;
@@ -261,7 +261,7 @@ public class TantrosDistribution {
         }};
 
         metaglassLiquidSilo = new PipelineTank("metaglass-liquid-silo"){{
-            requirements(Category.liquid, with(Items.metaglass, 150, Items.graphite, 90, Items.titanium, 60, Items.oxide, 64));
+            requirements(Category.liquid, with(Items.metaglass, 150, Items.titanium, 60, Items.oxide, 154));
             health = 50 * 16;
             speed = 160f;
             liquidCapacity = metaglassPipeline.liquidCapacity*16*20;

@@ -14,6 +14,7 @@ import mindustry.game.Teams;
 import mindustry.gen.*;
 import mindustry.world.Build;
 import mindustry.world.blocks.ConstructBlock;
+import tantros.ai.TantrosUnitStances;
 
 import static mindustry.Vars.*;
 import static mindustry.Vars.state;
@@ -52,6 +53,8 @@ public class GroundBuilderAI extends BaseGroundAI {
     @Override
     public void updateMovement(){
 
+        boolean canRetreat = !this.hasStance(TantrosUnitStances.noRetreat);
+
         if(target != null && shouldShoot()){
             unit.lookAt(target);
         }else if(!unit.type.flying){
@@ -85,7 +88,7 @@ public class GroundBuilderAI extends BaseGroundAI {
             unit.plans.clear();
             unit.plans.addFirst(following.buildPlan());
             lastPlan = null;
-        }else if((unit.buildPlan() == null || alwaysFlee) && !hold){
+        }else if( canRetreat && (unit.buildPlan() == null || alwaysFlee) && !hold){
             //not following anyone or building
             if(timer.get(timerTarget4, 40)){
                 enemy = target(unit.x, unit.y, fleeRange, true, true);

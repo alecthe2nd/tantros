@@ -5,7 +5,7 @@ import mindustry.ai.UnitStance;
 
 public class TantrosUnitStances {
 
-    public static UnitStance repairSentry, rebuildSentry;
+    public static UnitStance repairSentry, rebuildSentry, noRetreat;
 
     public static void load(){
 
@@ -13,6 +13,7 @@ public class TantrosUnitStances {
 
         rebuildSentry = new UnitStance("rebuildSentry", "logic", null, true);
 
+        noRetreat = new UnitStance("noRetreat", "logic", null, true);
     }
 
 }

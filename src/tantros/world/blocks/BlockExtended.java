@@ -115,6 +115,7 @@ public class BlockExtended extends Block implements BlockEffectHolder {
     }
 
     public void drawPlace(int x, int y, int rotation, boolean valid){
+        super.drawPlace(x, y, rotation, valid);
         drawer.drawPlace(x,y,rotation,valid, this);
     }
     @Override

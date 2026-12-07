@@ -12,13 +12,13 @@ public class TantrosItems {
 
     public static void load(){
         bluecyst = new Item("bluecyst", Color.valueOf("4d426a")){{
-            flammability = 1.15f;
+            flammability = 0.9f;
             buildable = false;
             alwaysUnlocked = true;
         }};
 
         redcyst = new Item("redcyst", Color.valueOf("7e564a")){{
-            flammability = 1f;
+            flammability = 0.6f;
             explosiveness = 0.5f;
             buildable = false;
             alwaysUnlocked = true;

@@ -8,7 +8,7 @@ import mindustry.graphics.Pal;
 import mindustry.ui.Bar;
 import mindustry.world.blocks.distribution.DuctBridge;
 import mindustry.world.meta.StatUnit;
-import tantros.world.meta.TantrosStats;
+import tantros.world.meta.stats.TantrosStats;
 
 public class BoostDuctBridge extends DuctBridge {
 

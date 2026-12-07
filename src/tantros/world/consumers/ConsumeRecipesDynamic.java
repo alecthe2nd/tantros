@@ -20,9 +20,9 @@ import mindustry.world.meta.Stats;
 import tantros.type.Recipe;
 import tantros.ui.UIUtil;
 import tantros.world.blocks.BlockExtended;
-import tantros.world.meta.TantrosStats;
+import tantros.world.meta.stats.TantrosStats;
 
-import static tantros.world.meta.TantrosStats.recipes;
+import static tantros.world.meta.stats.TantrosStats.recipes;
 
 public class ConsumeRecipesDynamic extends ExtendedOnlyConsume {
 

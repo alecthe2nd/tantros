@@ -23,7 +23,7 @@ import tantros.type.blockConfig.BoreDrillConfig;
 import tantros.type.buildingState.BuildingState;
 import tantros.type.buildingState.drills.LaserState;
 import tantros.world.blocks.production.ProductionBlock;
-import tantros.world.meta.TantrosStats;
+import tantros.world.meta.stats.TantrosStats;
 
 import static mindustry.Vars.*;
 

@@ -1,9 +1,12 @@
 package tantros.content.blocks;
 
+import arc.Events;
 import arc.graphics.Color;
+import arc.util.Log;
 import mindustry.Vars;
 import mindustry.content.Items;
 import mindustry.entities.part.RegionPart;
+import mindustry.game.EventType;
 import mindustry.graphics.Layer;
 import mindustry.type.Category;
 import mindustry.world.Block;
@@ -40,12 +43,11 @@ import tantros.world.draw.extended.DrawMessage;
 import tantros.world.draw.extended.DrawMultiExtended;
 import tantros.world.draw.extended.DrawUnitPointers;
 import tantros.world.draw.linking.*;
-import tantros.world.meta.TantrosStats;
+import tantros.world.meta.stats.TantrosStats;
 import tantros.world.meta.placement.NodePlacement;
 
 import java.util.Objects;
 
-import static mindustry.Vars.tilesize;
 import static mindustry.type.ItemStack.with;
 
 public class TantrosLogic {

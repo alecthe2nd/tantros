@@ -3,6 +3,8 @@ package tantros.world.draw.recipe;
 import arc.Core;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.TextureRegion;
+import arc.util.Eachable;
+import mindustry.entities.units.BuildPlan;
 import mindustry.gen.Building;
 import mindustry.type.Liquid;
 import mindustry.world.Block;
@@ -26,6 +28,14 @@ public class DrawRecipeLiquidOutput extends DrawBlock {
         if(side != -1){
             int realRot = (side + build.rotation) % 4;
             Draw.rect(shades[realRot > 1 ? 1 : 0], build.x, build.y, realRot * 90);
+        }
+    }
+
+    @Override
+    public void drawPlan(Block block, BuildPlan plan, Eachable<BuildPlan> list) {
+        if(side != -1){
+            int realRot = (side + plan.rotation) % 4;
+            Draw.rect(shades[realRot > 1 ? 1 : 0], plan.drawx(), plan.drawy(), realRot * 90);
         }
     }
 

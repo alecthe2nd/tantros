@@ -32,7 +32,7 @@ public class InhibitsBlocksOnSignal implements BlockEffect {
 
         if(inputState.dirty){
             final Building front = build.front();
-            if(front != null){
+            if(front != null && (build.block.privileged || !front.block.privileged) && build.team == front.team){
             inputState.doOperation(
                 (input, layer)->{
                     if((input instanceof Double d) && Math.abs(d) > 0.0001f) {

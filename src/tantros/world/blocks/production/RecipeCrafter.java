@@ -41,8 +41,11 @@ import mindustry.world.draw.DrawBlock;
 import mindustry.world.draw.DrawDefault;
 import mindustry.world.meta.BlockFlag;
 import mindustry.world.meta.Stat;
+import tantros.Tantros;
 import tantros.content.recipes.TantrosRecipes;
 import tantros.type.Recipe;
+import tantros.type.buildConfig.CopySchematicState;
+import tantros.type.buildingState.BuildingState;
 import tantros.type.production.ProduceRecipeDynamic;
 import tantros.ui.UIUtil;
 import tantros.world.blocks.distribution.liquidTransport.Pipeline;
@@ -79,6 +82,8 @@ public class RecipeCrafter extends ProductionBlock {
         flags = EnumSet.of(BlockFlag.factory);
         drawArrow = false;
         configurable = true;
+        saveConfig = true;
+        copyConfig = true;
         config(Recipe.class, (RecipeCrafter.RecipeCrafterBuild build, Recipe recipe) -> build.currentRecipe = (recipe == null)? TantrosRecipes.nothing: recipe);
         configClear((RecipeCrafter.RecipeCrafterBuild build) -> {
             Recipe next = recipes.find(build::isValid);
@@ -87,6 +92,7 @@ public class RecipeCrafter extends ProductionBlock {
                 build.progress = 0;
             }
         });
+        lastConfig = TantrosRecipes.nothing;
     }
 
     @Override
@@ -107,7 +113,7 @@ public class RecipeCrafter extends ProductionBlock {
                     if (b instanceof RecipeCrafterBuild r) return r.currentRecipe();
                     return TantrosRecipes.nothing;
         }, this::recipes, this));
-
+        this.postStateRequest(RecipeState::new, "Recipe");
         super.init();
         removeBar("items");
     }
@@ -156,23 +162,28 @@ public class RecipeCrafter extends ProductionBlock {
     public void drawOverlay(float x, float y, int rotation){
 
         Building build = Vars.world.buildWorld(x,y);
-        if(build instanceof RecipeCrafterBuild crafter && crafter.currentRecipe != null){
-            Seq<LiquidStack> outputLiquids;
-            Recipe current = crafter.currentRecipe;
-            outputLiquids = current.output.liquids;
+        Recipe current;
+        Seq<LiquidStack> outputLiquids;
+        if(build instanceof RecipeCrafterBuild crafter && crafter.currentRecipe != null) {
+            current = crafter.currentRecipe;
+        } else if(this.lastConfig instanceof Recipe recipe){
+            current = recipe;
+        } else {
+            current = TantrosRecipes.nothing;
+        }
+        outputLiquids = current.output.liquids;
 
-            for(int i = 0; i < current.liquidOutputDirections.length; i++){
-                int dir = current.liquidOutputDirections[i];
-                TextureRegion icon = (outputLiquids != null && outputLiquids.size > i)? outputLiquids.get(i).liquid.fullIcon: Icon.info.getRegion();
+        for(int i = 0; i < current.liquidOutputDirections.length; i++){
+            int dir = current.liquidOutputDirections[i];
+            TextureRegion icon = (outputLiquids != null && outputLiquids.size > i)? outputLiquids.get(i).liquid.fullIcon: Icon.info.getRegion();
 
-                if(dir != -1){
-                    Draw.rect(
-                            icon,
-                            x + Geometry.d4x(dir + rotation) * (size * tilesize / 2f + 4),
-                            y + Geometry.d4y(dir + rotation) * (size * tilesize / 2f + 4),
-                            8f, 8f
-                    );
-                }
+            if(dir != -1){
+                Draw.rect(
+                        icon,
+                        x + Geometry.d4x(dir + rotation) * (size * tilesize / 2f + 4),
+                        y + Geometry.d4y(dir + rotation) * (size * tilesize / 2f + 4),
+                        8f, 8f
+                );
             }
         }
     }
@@ -183,6 +194,32 @@ public class RecipeCrafter extends ProductionBlock {
 
     public void addRecipe(Recipe recipe){
         this.recipes.add(recipe);
+    }
+
+    @Override
+    public void onPicked(Tile tile) {
+        if(tile.build instanceof RecipeCrafterBuild recipeCrafter){
+            this.lastConfig = recipeCrafter.currentRecipe;
+        }
+    }
+
+    public static Drawable recipeIcon(Recipe recipe){
+        if(recipe.uiIcon.found()){
+            return new TextureRegionDrawable(recipe.uiIcon);
+        }
+        if(!recipe.output.items.isEmpty()){
+            return new TextureRegionDrawable(recipe.output.items.first().item.uiIcon);
+        }
+        if(!recipe.output.liquids.isEmpty()){
+            return new TextureRegionDrawable(recipe.output.liquids.first().liquid.uiIcon);
+        }
+        if(recipe.output.power > 0){
+            return new TextureRegionDrawable(Icon.power);
+        }
+        if(recipe.output.heat > 0){
+            return new TextureRegionDrawable(Icon.waves);
+        }
+        return new TextureRegionDrawable(Icon.cancel);
     }
 
     public class RecipeCrafterBuild extends ProductionBuild implements HeatBlock, HeatConsumer {
@@ -437,25 +474,6 @@ public class RecipeCrafter extends ProductionBlock {
             return false;
         }
 
-        public Drawable recipeIcon(Recipe recipe){
-            if(recipe.uiIcon.found()){
-                return new TextureRegionDrawable(recipe.uiIcon);
-            }
-            if(!recipe.output.items.isEmpty()){
-                return new TextureRegionDrawable(recipe.output.items.first().item.uiIcon);
-            }
-            if(!recipe.output.liquids.isEmpty()){
-                return new TextureRegionDrawable(recipe.output.liquids.first().liquid.uiIcon);
-            }
-            if(recipe.output.power > 0){
-                return new TextureRegionDrawable(Icon.power);
-            }
-            if(recipe.output.heat > 0){
-                return new TextureRegionDrawable(Icon.waves);
-            }
-            return new TextureRegionDrawable(Icon.cancel);
-        }
-
         @Override
         public void buildConfiguration(Table table){
 
@@ -468,7 +486,7 @@ public class RecipeCrafter extends ProductionBlock {
             var list = recipes;
             for(var item : list){
                 if(item.unlockedNow()) {
-                    ImageButton button = table.button(this.recipeIcon(item), Styles.clearNoneTogglei, 40f, () -> {
+                    ImageButton button = table.button(recipeIcon(item), Styles.clearNoneTogglei, 40f, () -> {
                         configure(item);
                         deselect();
                     }).tooltip(item.localizedName).group(group).get();
@@ -490,6 +508,53 @@ public class RecipeCrafter extends ProductionBlock {
             } else {
                 return -1;
             }
+        }
+
+        @Override
+        public Object config() {
+            return super.config();
+        }
+    }
+
+    public static class RecipeState implements BuildingState {
+
+        @Override
+        public boolean isTransient() {
+            return false;
+        }
+
+        @Override
+        public boolean isSchematicCopiable() {
+            return true;
+        }
+
+        @Override
+        public String getName() {
+            return "RecipeCrafterInnerRecipeState";
+        }
+
+        @Override
+        public int getVersion() {
+            return 0;
+        }
+
+        @Override
+        public void writeSchematic(BuildExtended build, CopySchematicState.PointWrites write) {
+            int val = (!(build instanceof RecipeCrafterBuild recipeCrafter) || recipeCrafter.currentRecipe == null) ? -1 : recipeCrafter.currentRecipe.id;
+            write.s(val);
+        }
+
+        @Override
+        public void readSchematic(BuildExtended build, CopySchematicState.PointReads read) {
+            int val = read.s();
+            if(!(build instanceof RecipeCrafterBuild recipeCrafter)) return;
+            recipeCrafter.currentRecipe = Vars.content.getByID(ContentType.error, val);
+            if(recipeCrafter.currentRecipe == null) recipeCrafter.currentRecipe = TantrosRecipes.nothing;
+        }
+
+        @Override
+        public void reset() {
+
         }
     }
 }

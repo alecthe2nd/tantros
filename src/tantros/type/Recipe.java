@@ -7,7 +7,7 @@ import mindustry.ctype.UnlockableContent;
 import mindustry.world.meta.Stat;
 import mindustry.world.meta.StatUnit;
 import mindustry.world.meta.StatValues;
-import tantros.world.meta.TantrosStats;
+import tantros.world.meta.stats.TantrosStats;
 
 public class Recipe extends UnlockableContent {
 

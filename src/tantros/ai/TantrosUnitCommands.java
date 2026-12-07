@@ -48,7 +48,7 @@ public class TantrosUnitCommands {
             ai.onlyAssist = true;
             return ai;
         });
-
+        groundAssistCommand.extraStances.add(TantrosUnitStances.noRetreat);
         Seq.with(groundRepairCommand, groundRebuildCommand, groundAssistCommand)
                 .each(c -> c.extraStances.add(UnitStance.holdPosition));
     }

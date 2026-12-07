@@ -29,10 +29,7 @@ import tantros.type.effect.PressureExplosionOnDestruction;
 import tantros.type.production.ProduceBoilerLiquid;
 import tantros.type.production.ProduceHeat;
 import tantros.world.blocks.production.ProductionBlock;
-import tantros.world.consumers.ConsumeAttributeTile;
-import tantros.world.consumers.ConsumeBoostWrapper;
-import tantros.world.consumers.ConsumeHeat;
-import tantros.world.consumers.ConsumeItemPile;
+import tantros.world.consumers.*;
 import tantros.world.draw.DrawIconOverride;
 import tantros.world.draw.DrawLight;
 import tantros.world.draw.DrawPress;
@@ -213,9 +210,9 @@ public class TantrosProduction {
                     new DrawParticles(){{
                         color = Color.valueOf("ed8e38");
                         reverse = true;
-                        particleSize = 2f;
+                        particleSize = 6f;
                         particles = 20;
-                        particleRad = 4f;
+                        particleRad = 12f;
                         particleLife = 60f;
                     }},
                     new DrawDefault(),
@@ -231,9 +228,21 @@ public class TantrosProduction {
             ambientSound = Sounds.loopFire;
             emitLight = true;
 
-            consume(new ConsumeItemPile(
-                    (i)->i.flammability > 0,
-                    (i)->i.flammability
+            consume(new ConsumePile(
+                    new ConsumePile.ItemPileRules(
+                            (i)->{
+                                if(i==Items.graphite) return 0.25f;
+                                return i.flammability;
+                            }
+                    ),
+                    new ConsumePile.LiquidPileRules(
+                            (l)->{
+                                if(l==Liquids.ozone) return 0f;
+                                return l.flammability;
+                            },
+                            (l)->50f/60f
+                    ),
+                    ConsumePile.FullnessScale.pow2
             ));
 
             consumeLiquid(Liquids.ozone, 50/60f);
@@ -242,7 +251,7 @@ public class TantrosProduction {
             config.heatOutput = 50;
             config.sideOutputs[0] = 1;
             produce(new ProduceHeat(config));
-            productionTime = 2f;
+            productionTime = 6f;
 
             rotate = true;
             rotateDraw = false;
