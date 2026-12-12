@@ -40,7 +40,8 @@ import tantros.world.draw.output.DrawOutputLiquid;
 import tantros.world.draw.output.DrawOutputRegion;
 import tantros.world.blocks.production.RecipeCrafter;
 import tantros.content.recipes.TantrosRecipes;
-import tantros.world.draw.recipe.DrawRecipeOutput;
+import tantros.world.draw.recipe.DrawRecipe;
+import tantros.world.draw.recipe.DrawRecipes;
 
 import static mindustry.type.ItemStack.with;
 
@@ -67,14 +68,18 @@ public class TantrosProduction {
         metaglassAnnealer = new RecipeCrafter("metaglass-annealer"){{
             requirements(Category.crafting, with(Items.copper, 80, Items.oxide, 40));
             addRecipe(TantrosRecipes.metaglassAnnealing);
-            addRecipe(TantrosRecipes.surgeAnnealing);
             addRecipe(TantrosRecipes.slagSurgeAnnealing);
+            addRecipe(TantrosRecipes.slagCooling);
             craftEffect = TantrosFx.parallaxBubble;
             size = 3;
             envEnabled |= Env.underwater;
             envDisabled = Env.none;
             itemCapacity = 30;
-            drawer = new DrawMulti(new DrawDefault(), new DrawWarmupRegion());
+            drawer = new DrawMulti(
+                    new DrawDefault(),
+                    new DrawRecipes(this.recipes),
+                    new DrawWarmupRegion()
+            );
             fogRadius = 3;
             ambientSound = Sounds.loopSmelter;
             ambientSoundVolume = 0.12f;
@@ -105,7 +110,7 @@ public class TantrosProduction {
                         particleInterp = new Interp.PowIn(2f);
                     }},
                     new DrawDefault(),
-                    new DrawRecipeOutput(TantrosRecipes.bluecystOilDecomposition)
+                    new DrawRecipe(TantrosRecipes.bluecystOilDecomposition)
             );
             ignoreLiquidFullness = true;
         }};
@@ -471,8 +476,8 @@ public class TantrosProduction {
 
             drawer = new DrawMulti(
                     new DrawDefault(),
-                    new DrawRecipeOutput(TantrosRecipes.bluecystOilification),
-                    new DrawRecipeOutput(TantrosRecipes.redcystOilification),
+                    new DrawRecipe(TantrosRecipes.bluecystOilification),
+                    new DrawRecipe(TantrosRecipes.redcystOilification),
                     new DrawPress(){{
                         parallax = false;
                         initialScale = 0.90f;

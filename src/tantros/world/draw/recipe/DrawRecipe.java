@@ -9,11 +9,12 @@ import mindustry.world.draw.DrawMulti;
 import tantros.type.Recipe;
 import tantros.world.blocks.production.RecipeCrafter;
 import tantros.world.draw.DrawIf;
+import tantros.world.draw.DrawOptionalRegion;
 
-public class DrawRecipeOutput extends DrawIf {
+public class DrawRecipe extends DrawIf {
     private final Recipe recipe;
 
-    public DrawRecipeOutput(Recipe recipe) {
+    public DrawRecipe(Recipe recipe) {
         super();
         this.recipe = recipe;
         this.drawIf = init();
@@ -22,6 +23,7 @@ public class DrawRecipeOutput extends DrawIf {
 
     private DrawMulti init(){
         Seq<DrawBlock> drawBlocks = new Seq<>();
+        drawBlocks.add(new DrawOptionalRegion(recipe.name));
         if(!(recipe.liquidOutputDirections.length == 1 && recipe.liquidOutputDirections[0] == -1)){
             for(int i = 0; i < recipe.output.liquids.size; i++){
                 int side = i < recipe.liquidOutputDirections.length ? recipe.liquidOutputDirections[i] : -1;
