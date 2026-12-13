@@ -2,18 +2,9 @@ package tantros.world.meta;
 
 import mindustry.type.Liquid;
 
-public class OutputRules {
+public record OutputRules(DirectionalOutput<Liquid> liquidOutputDirs, int heatOutputDir) {
 
     public static final OutputRules DEFAULT = new OutputRules();
-
-    public final DirectionalOutput<Liquid> liquidOutputDirs;
-
-    public final int heatOutputDir;
-
-    public OutputRules(DirectionalOutput<Liquid> liquidOutputDirs, int heatOutputDir) {
-        this.liquidOutputDirs = liquidOutputDirs;
-        this.heatOutputDir = heatOutputDir;
-    }
 
     public OutputRules(DirectionalOutput<Liquid> liquidOutputDirs) {
         this(liquidOutputDirs, 0);

@@ -4,7 +4,6 @@ import arc.Core;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.TextureRegion;
 import arc.util.Eachable;
-import arc.util.Log;
 import mindustry.entities.units.BuildPlan;
 import mindustry.gen.Building;
 import mindustry.world.Block;
@@ -12,7 +11,7 @@ import mindustry.world.draw.DrawBlock;
 
 public class DrawOptionalRegion extends DrawBlock {
 
-    private String name;
+    private final String name;
 
     private TextureRegion region;
 

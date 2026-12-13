@@ -13,7 +13,6 @@ import arc.struct.EnumSet;
 import arc.struct.IntSet;
 import arc.struct.ObjectMap;
 import arc.struct.Seq;
-import arc.util.Log;
 import arc.util.Time;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
@@ -116,11 +115,11 @@ public class RecipeCrafter extends ProductionBlock implements RecipeAccess {
             } else {
                 rules = outputRules.get(recipe);
             }
-            if(rules.liquidOutputDirs.any()){
+            if(rules.liquidOutputDirs().any()){
                 rotate = true;
                 rotateDraw = false;
             }
-            if(rules.heatOutputDir != -1){
+            if(rules.heatOutputDir() != -1){
                 rotate = true;
                 rotateDraw = false;
             }
@@ -135,7 +134,7 @@ public class RecipeCrafter extends ProductionBlock implements RecipeAccess {
         if(!(build instanceof RecipeCrafterBuild crafter)) return false;
         int relative = Mathf.mod(crafter.relativeTo(destination) - crafter.rotation, 4);
         OutputRules rules = this.outputRules(crafter.currentRecipe);
-        return rules.liquidOutputDirs.get(-1) == null && rules.liquidOutputDirs.get(relative) == null;
+        return rules.liquidOutputDirs().get(-1) == null && rules.liquidOutputDirs().get(relative) == null;
     }
 
     @Override
@@ -165,7 +164,7 @@ public class RecipeCrafter extends ProductionBlock implements RecipeAccess {
         outputLiquids = current.output.liquids;
 
         for(LiquidStack stack: outputLiquids){
-            int dir = this.outputRules(current).liquidOutputDirs.get(stack.liquid);
+            int dir = this.outputRules(current).liquidOutputDirs().get(stack.liquid);
 
             if(dir != -1){
                 Draw.rect(
@@ -497,7 +496,7 @@ public class RecipeCrafter extends ProductionBlock implements RecipeAccess {
 
         @Override
         public int outputsAt(Liquid liquid) {
-            return outputRules(currentRecipe).liquidOutputDirs.get(liquid);
+            return outputRules(currentRecipe).liquidOutputDirs().get(liquid);
         }
 
         @Override

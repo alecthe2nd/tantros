@@ -8,7 +8,6 @@ import mindustry.world.Block;
 import mindustry.world.draw.DrawBlock;
 import mindustry.world.draw.DrawMulti;
 import tantros.type.Recipe;
-import tantros.world.blocks.production.RecipeCrafter;
 import tantros.world.draw.DrawIf;
 import tantros.world.draw.DrawOptionalRegion;
 import tantros.world.meta.OutputRules;
@@ -30,9 +29,9 @@ public class DrawRecipe extends DrawIf {
         OutputRules rules = access.outputRules(recipe);
         Seq<DrawBlock> drawBlocks = new Seq<>();
         drawBlocks.add(new DrawOptionalRegion(recipe.name));
-        if(rules.liquidOutputDirs.any()){
+        if(rules.liquidOutputDirs().any()){
             for(LiquidStack stack : recipe.output.liquids){
-                int side = rules.liquidOutputDirs.get(stack.liquid);
+                int side = rules.liquidOutputDirs().get(stack.liquid);
                 if(side != -1) {
                     drawBlocks.add(new DrawRecipeLiquidOutput(stack.liquid, side ));
                 }

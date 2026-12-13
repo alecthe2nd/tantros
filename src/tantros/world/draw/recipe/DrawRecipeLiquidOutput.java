@@ -12,9 +12,9 @@ import mindustry.world.draw.DrawBlock;
 
 public class DrawRecipeLiquidOutput extends DrawBlock {
 
-    private Liquid liquid;
+    private final Liquid liquid;
 
-    private int side;
+    private final int side;
 
     private TextureRegion[] shades;
 
