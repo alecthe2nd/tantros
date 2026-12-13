@@ -10,6 +10,7 @@ import mindustry.gen.Sounds;
 import mindustry.graphics.Pal;
 import mindustry.type.Category;
 import mindustry.type.ItemStack;
+import mindustry.type.Liquid;
 import mindustry.type.LiquidStack;
 import mindustry.world.Block;
 import mindustry.world.blocks.heat.HeatProducer;
@@ -42,6 +43,8 @@ import tantros.world.blocks.production.RecipeCrafter;
 import tantros.content.recipes.TantrosRecipes;
 import tantros.world.draw.recipe.DrawRecipe;
 import tantros.world.draw.recipe.DrawRecipes;
+import tantros.world.meta.DirectionalOutput;
+import tantros.world.meta.OutputRules;
 
 import static mindustry.type.ItemStack.with;
 
@@ -77,7 +80,7 @@ public class TantrosProduction {
             itemCapacity = 30;
             drawer = new DrawMultiExtended(
                     new DrawDefault(),
-                    new DrawRecipes(this.recipes),
+                    new DrawRecipes(this),
                     new DrawWarmupRegion()
             );
             fogRadius = 3;
@@ -89,7 +92,12 @@ public class TantrosProduction {
         graphiticDecomposer = new RecipeCrafter("graphitic-decomposer"){{
             requirements(Category.crafting, with(Items.copper, 40, Items.oxide, 20, Items.metaglass, 30));
             addRecipe(TantrosRecipes.oilDecomposition);
-            addRecipe(TantrosRecipes.bluecystOilDecomposition);
+            addRecipe(TantrosRecipes.bluecystOilDecomposition, new OutputRules(
+                    DirectionalOutput.<Liquid>create()
+                            .add(Liquids.hydrogen, 0)
+                            .add(Liquids.cyanogen, 2)
+                            .build()
+            ));
             craftEffect = Fx.none;
             size = 2;
             itemCapacity = 30;
@@ -110,7 +118,7 @@ public class TantrosProduction {
                         particleInterp = new Interp.PowIn(2f);
                     }},
                     new DrawDefault(),
-                    new DrawRecipe(TantrosRecipes.bluecystOilDecomposition)
+                    new DrawRecipe(TantrosRecipes.bluecystOilDecomposition, this)
             );
             ignoreLiquidFullness = true;
         }};
@@ -460,8 +468,18 @@ public class TantrosProduction {
 
         pneumaticPress = new RecipeCrafter("pneumatic-press"){{
             requirements(Category.crafting, with(Items.copper, 40, Items.oxide, 20, Items.metaglass, 30));
-            addRecipe(TantrosRecipes.bluecystOilification);
-            addRecipe(TantrosRecipes.redcystOilification);
+            addRecipe(TantrosRecipes.bluecystOilification, new OutputRules(
+                    DirectionalOutput.<Liquid>create()
+                            .add(Liquids.oil, 0)
+                            .add(Liquids.hydrogen, 2)
+                            .build()
+            ));
+            addRecipe(TantrosRecipes.redcystOilification, new OutputRules(
+                    DirectionalOutput.<Liquid>create()
+                            .add(Liquids.oil, 0)
+                            .add(Liquids.ozone, 2)
+                            .build()
+            ));
             addRecipe(TantrosRecipes.plastaniumCompressing);
 
             craftEffect = new MultiEffect(
@@ -476,8 +494,8 @@ public class TantrosProduction {
 
             drawer = new DrawMultiExtended(
                     new DrawDefault(),
-                    new DrawRecipe(TantrosRecipes.bluecystOilification),
-                    new DrawRecipe(TantrosRecipes.redcystOilification),
+                    new DrawRecipe(TantrosRecipes.bluecystOilification, this),
+                    new DrawRecipe(TantrosRecipes.redcystOilification, this),
                     new DrawPress(){{
                         parallax = false;
                         initialScale = 0.90f;

@@ -2,7 +2,6 @@ package tantros.world.blocks.production;
 
 import arc.Core;
 import arc.graphics.g2d.Draw;
-import arc.graphics.g2d.TextureRegion;
 import arc.math.Mathf;
 import arc.math.geom.Geometry;
 import arc.scene.style.Drawable;
@@ -12,8 +11,9 @@ import arc.scene.ui.ImageButton;
 import arc.scene.ui.layout.Table;
 import arc.struct.EnumSet;
 import arc.struct.IntSet;
+import arc.struct.ObjectMap;
 import arc.struct.Seq;
-import arc.util.Eachable;
+import arc.util.Log;
 import arc.util.Time;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
@@ -21,7 +21,6 @@ import mindustry.Vars;
 import mindustry.content.Fx;
 import mindustry.ctype.ContentType;
 import mindustry.entities.Effect;
-import mindustry.entities.units.BuildPlan;
 import mindustry.gen.Building;
 import mindustry.gen.Icon;
 import mindustry.gen.Player;
@@ -37,11 +36,8 @@ import mindustry.world.blocks.heat.HeatBlock;
 import mindustry.world.blocks.heat.HeatConductor;
 import mindustry.world.blocks.heat.HeatConsumer;
 import mindustry.world.blocks.liquid.Conduit;
-import mindustry.world.draw.DrawBlock;
-import mindustry.world.draw.DrawDefault;
 import mindustry.world.meta.BlockFlag;
 import mindustry.world.meta.Stat;
-import tantros.Tantros;
 import tantros.content.recipes.TantrosRecipes;
 import tantros.type.Recipe;
 import tantros.type.buildConfig.CopySchematicState;
@@ -50,14 +46,18 @@ import tantros.type.production.ProduceRecipeDynamic;
 import tantros.ui.UIUtil;
 import tantros.world.blocks.distribution.liquidTransport.Pipeline;
 import tantros.world.consumers.ConsumeRecipesDynamic;
+import tantros.world.meta.OutputRules;
+import tantros.world.meta.recipe.RecipeAccess;
 
 import java.util.Arrays;
 
 import static mindustry.Vars.*;
 
-public class RecipeCrafter extends ProductionBlock {
+public class RecipeCrafter extends ProductionBlock implements RecipeAccess {
 
     public Seq<Recipe> recipes = new Seq<>();
+
+    public ObjectMap<Recipe, OutputRules> outputRules = new ObjectMap<>();
 
     /** if true, crafters with multiple liquid outputs will dump excess when there's still space for at least one liquid type */
     public boolean dumpExtraLiquid = true;
@@ -107,6 +107,24 @@ public class RecipeCrafter extends ProductionBlock {
         this.postStateRequest(RecipeState::new, "Recipe");
         super.init();
         removeBar("items");
+        outputRules.put(TantrosRecipes.nothing, OutputRules.DEFAULT);
+        for(Recipe recipe: recipes){
+            OutputRules rules;
+            if(!outputRules.containsKey(recipe)){
+                rules = OutputRules.DEFAULT;
+                outputRules.put(recipe, rules);
+            } else {
+                rules = outputRules.get(recipe);
+            }
+            if(rules.liquidOutputDirs.any()){
+                rotate = true;
+                rotateDraw = false;
+            }
+            if(rules.heatOutputDir != -1){
+                rotate = true;
+                rotateDraw = false;
+            }
+        }
     }
 
     @Override
@@ -116,11 +134,8 @@ public class RecipeCrafter extends ProductionBlock {
         Building build = world.build(fromX, fromY);
         if(!(build instanceof RecipeCrafterBuild crafter)) return false;
         int relative = Mathf.mod(crafter.relativeTo(destination) - crafter.rotation, 4);
-        for(int dir : crafter.currentRecipe.liquidOutputDirections){
-            if(dir == -1 || dir == relative) return false;
-        }
-
-        return true;
+        OutputRules rules = this.outputRules(crafter.currentRecipe);
+        return rules.liquidOutputDirs.get(-1) == null && rules.liquidOutputDirs.get(relative) == null;
     }
 
     @Override
@@ -149,13 +164,12 @@ public class RecipeCrafter extends ProductionBlock {
         }
         outputLiquids = current.output.liquids;
 
-        for(int i = 0; i < current.liquidOutputDirections.length; i++){
-            int dir = current.liquidOutputDirections[i];
-            TextureRegion icon = (outputLiquids != null && outputLiquids.size > i)? outputLiquids.get(i).liquid.fullIcon: Icon.info.getRegion();
+        for(LiquidStack stack: outputLiquids){
+            int dir = this.outputRules(current).liquidOutputDirs.get(stack.liquid);
 
             if(dir != -1){
                 Draw.rect(
-                        icon,
+                        stack.liquid.fullIcon,
                         x + Geometry.d4x(dir + rotation) * (size * tilesize / 2f + 4),
                         y + Geometry.d4y(dir + rotation) * (size * tilesize / 2f + 4),
                         8f, 8f
@@ -164,12 +178,28 @@ public class RecipeCrafter extends ProductionBlock {
         }
     }
 
+    @Override
+    public Recipe current(Building build) {
+        if(build instanceof RecipeCrafterBuild crafter) return crafter.currentRecipe();
+        return TantrosRecipes.nothing;
+    }
+
     public Seq<Recipe> recipes(){
         return this.recipes;
     }
 
+    @Override
+    public OutputRules outputRules(Recipe recipe) {
+        return outputRules.get(recipe, OutputRules.DEFAULT);
+    }
+
     public void addRecipe(Recipe recipe){
+        this.addRecipe(recipe, OutputRules.DEFAULT);
+    }
+
+    public void addRecipe(Recipe recipe, OutputRules rules){
         this.recipes.add(recipe);
+        this.outputRules.put(recipe, rules);
     }
 
     @Override
@@ -467,12 +497,7 @@ public class RecipeCrafter extends ProductionBlock {
 
         @Override
         public int outputsAt(Liquid liquid) {
-            int pos = currentRecipe.output.liquids.indexOf((s)->s.liquid==liquid);
-            if(pos >= 0 && pos < currentRecipe.liquidOutputDirections.length){
-                return currentRecipe.liquidOutputDirections[pos];
-            } else {
-                return -1;
-            }
+            return outputRules(currentRecipe).liquidOutputDirs.get(liquid);
         }
 
         @Override
@@ -522,4 +547,5 @@ public class RecipeCrafter extends ProductionBlock {
 
         }
     }
+
 }

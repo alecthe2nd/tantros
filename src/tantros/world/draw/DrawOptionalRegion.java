@@ -36,8 +36,6 @@ public class DrawOptionalRegion extends DrawBlock {
 
     @Override
     public void load(Block block){
-        Log.info("Loading " + block.name + "-" + this.name);
         region = Core.atlas.find(block.name + "-" + this.name);
-        Log.info("Loaded " + region);
     }
 }

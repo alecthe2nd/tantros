@@ -3,6 +3,7 @@ package tantros.world.draw.recipe;
 import arc.struct.Seq;
 import arc.util.Eachable;
 import mindustry.entities.units.BuildPlan;
+import mindustry.type.LiquidStack;
 import mindustry.world.Block;
 import mindustry.world.draw.DrawBlock;
 import mindustry.world.draw.DrawMulti;
@@ -10,25 +11,30 @@ import tantros.type.Recipe;
 import tantros.world.blocks.production.RecipeCrafter;
 import tantros.world.draw.DrawIf;
 import tantros.world.draw.DrawOptionalRegion;
+import tantros.world.meta.OutputRules;
+import tantros.world.meta.recipe.RecipeAccess;
 
 public class DrawRecipe extends DrawIf {
     private final Recipe recipe;
+    private final RecipeAccess access;
 
-    public DrawRecipe(Recipe recipe) {
+    public DrawRecipe(Recipe recipe, RecipeAccess access) {
         super();
         this.recipe = recipe;
+        this.access = access;
         this.drawIf = init();
-        this.condition = (build)-> (build instanceof RecipeCrafter.RecipeCrafterBuild crafter) && (crafter.currentRecipe == this.recipe);
+        this.condition = (build)-> access.current(build) == this.recipe;
     }
 
     private DrawMulti init(){
+        OutputRules rules = access.outputRules(recipe);
         Seq<DrawBlock> drawBlocks = new Seq<>();
         drawBlocks.add(new DrawOptionalRegion(recipe.name));
-        if(!(recipe.liquidOutputDirections.length == 1 && recipe.liquidOutputDirections[0] == -1)){
-            for(int i = 0; i < recipe.output.liquids.size; i++){
-                int side = i < recipe.liquidOutputDirections.length ? recipe.liquidOutputDirections[i] : -1;
+        if(rules.liquidOutputDirs.any()){
+            for(LiquidStack stack : recipe.output.liquids){
+                int side = rules.liquidOutputDirs.get(stack.liquid);
                 if(side != -1) {
-                    drawBlocks.add(new DrawRecipeLiquidOutput(recipe.output.liquids.get(i).liquid, side ));
+                    drawBlocks.add(new DrawRecipeLiquidOutput(stack.liquid, side ));
                 }
             }
         }

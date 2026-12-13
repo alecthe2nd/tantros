@@ -112,7 +112,6 @@ public class TantrosRecipes {
             maxEfficiency = 4f;
             craftTime = 30f;
             ignoreLiquidFullness = true;
-            liquidOutputDirections = new int[]{0, 2};
         }};
 
         siliconPressureSmelting = new Recipe("silicon-pressure-smelting"){{
@@ -279,7 +278,6 @@ public class TantrosRecipes {
             ;
             craftTime = 20;
             ignoreLiquidFullness = true;
-            liquidOutputDirections = new int[]{0, 2};
         }};
 
         redcystOilification = new Recipe("redcyst-oilification"){{
@@ -299,7 +297,6 @@ public class TantrosRecipes {
             ;
             craftTime = 20;
             ignoreLiquidFullness = true;
-            liquidOutputDirections = new int[]{0, 2};
         }};
     }
 }

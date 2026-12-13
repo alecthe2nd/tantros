@@ -15,9 +15,6 @@ public class Recipe extends UnlockableContent {
 
     public Resource output = new Resource();
 
-    /** Liquid output directions, specified in the same order as outputLiquids. Use -1 to dump in every direction. Rotations are relative to block. */
-    public int[] liquidOutputDirections = {-1};
-
     /**
      * Time required to craft, in ticks
      * */

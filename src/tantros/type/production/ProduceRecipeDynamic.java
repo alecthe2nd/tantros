@@ -48,12 +48,6 @@ public class ProduceRecipeDynamic extends Produce{
             if(recipe.output.power > 0){
                 block.hasPower = true;
             }
-
-            if(recipe.output.heat > 0){
-                block.rotate = true;
-                block.rotateDraw = false;
-                block.drawArrow = true;
-            }
         }
     }
 
