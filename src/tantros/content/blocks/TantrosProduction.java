@@ -75,7 +75,7 @@ public class TantrosProduction {
             envEnabled |= Env.underwater;
             envDisabled = Env.none;
             itemCapacity = 30;
-            drawer = new DrawMulti(
+            drawer = new DrawMultiExtended(
                     new DrawDefault(),
                     new DrawRecipes(this.recipes),
                     new DrawWarmupRegion()
@@ -95,7 +95,7 @@ public class TantrosProduction {
             itemCapacity = 30;
             liquidCapacity = 30;
 
-            drawer = new DrawMulti(
+            drawer = new DrawMultiExtended(
                     new DrawRegion("-bottom"),
                     new DrawLiquidTile(Liquids.oil),
                     new DrawParticles(){{
@@ -125,7 +125,7 @@ public class TantrosProduction {
             envDisabled = Env.none;
             itemCapacity = 30;
             liquidCapacity = 30;
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawArcSmelt(), new DrawDefault());
+            drawer = new DrawMultiExtended(new DrawRegion("-bottom"), new DrawArcSmelt(), new DrawDefault());
             squareSprite = false;
             fogRadius = 3;
             ambientSound = Sounds.loopSmelter;
@@ -144,7 +144,7 @@ public class TantrosProduction {
             envDisabled = Env.none;
             itemCapacity = 30;
             liquidCapacity = 30;
-            drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawMultiWeave(){{
+            drawer = new DrawMultiExtended(new DrawRegion("-bottom"), new DrawMultiWeave(){{
                 rotateSpeed = 20;
             }}, new DrawDefault());
             squareSprite = false;
@@ -336,7 +336,7 @@ public class TantrosProduction {
 
                 addRecipe(TantrosRecipes.electricHeating);
                 size = 1;
-                drawer = new DrawMulti(
+                drawer = new DrawMultiExtended(
                         //new DrawRegion("-bottom"),
                         new DrawDefault(),
                         new DrawHeatOutput(){{
@@ -357,7 +357,7 @@ public class TantrosProduction {
                 addRecipe(TantrosRecipes.carbonOxidization);
                 addRecipe(TantrosRecipes.berylliumOxidization);
                 size = 3;
-                drawer = new DrawMulti(
+                drawer = new DrawMultiExtended(
                         new DrawRegion("-bottom"),
                         new DrawLiquidRegion(),
                         new DrawDefault(),
@@ -474,7 +474,7 @@ public class TantrosProduction {
             liquidCapacity = 30;
             squareSprite = false;
 
-            drawer = new DrawMulti(
+            drawer = new DrawMultiExtended(
                     new DrawDefault(),
                     new DrawRecipe(TantrosRecipes.bluecystOilification),
                     new DrawRecipe(TantrosRecipes.redcystOilification),

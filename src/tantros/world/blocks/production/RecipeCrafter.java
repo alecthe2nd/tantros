@@ -69,8 +69,6 @@ public class RecipeCrafter extends ProductionBlock {
     public float updateEffectSpread = 4f;
     public float heatWarmupRate = 0.15f;
 
-    public DrawBlock drawer = new DrawDefault();
-
     public RecipeCrafter(String name) {
         super(name);
         update = true;
@@ -93,13 +91,6 @@ public class RecipeCrafter extends ProductionBlock {
             }
         });
         lastConfig = TantrosRecipes.nothing;
-    }
-
-    @Override
-    public void load(){
-        super.load();
-
-        drawer.load(this);
     }
 
     @Override
@@ -139,23 +130,8 @@ public class RecipeCrafter extends ProductionBlock {
     }
 
     @Override
-    public void drawPlanRegion(BuildPlan plan, Eachable<BuildPlan> list){
-        drawer.drawPlan(this, plan, list);
-    }
-
-    @Override
-    public TextureRegion[] icons(){
-        return drawer.finalIcons(this);
-    }
-
-    @Override
     public boolean outputsItems(){
         return recipes.contains((recipe)->!recipe.output.items.isEmpty());
-    }
-
-    @Override
-    public void getRegionsToOutline(Seq<TextureRegion> out){
-        drawer.getRegionsToOutline(this, out);
     }
 
     @Override
@@ -246,17 +222,6 @@ public class RecipeCrafter extends ProductionBlock {
                         () -> this.inputHeat / current.cost.heat)
                 );
             }
-        }
-
-        @Override
-        public void draw(){
-            drawer.draw(this);
-        }
-
-        @Override
-        public void drawLight(){
-            super.drawLight();
-            drawer.drawLight(this);
         }
 
         @Override
