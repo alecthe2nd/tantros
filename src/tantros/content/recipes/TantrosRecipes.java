@@ -14,7 +14,7 @@ public class TantrosRecipes {
     public static Recipe
             nothing,
             metaglassAnnealing,
-            slagCooling,
+            slagHeating,
             surgeAnnealing,
             slagSurgeAnnealing,
             oilDecomposition,
@@ -47,14 +47,15 @@ public class TantrosRecipes {
             craftTime = 120f;
         }};
 
-        slagCooling = new Recipe("slag-cooling"){{
+        slagHeating = new Recipe("slag-heating"){{
             cost = new Resource()
                     .withLiquids(new LiquidStack(Liquids.slag, 20f/60f));
 
             output = new Resource()
+                    .withItems(new ItemStack(Items.scrap, 6))
                     .withHeat(4)
             ;
-            craftTime = 30;
+            craftTime = 120;
         }};
 
         surgeAnnealing = new Recipe("surge-annealing"){{

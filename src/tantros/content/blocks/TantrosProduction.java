@@ -72,7 +72,7 @@ public class TantrosProduction {
             requirements(Category.crafting, with(Items.copper, 80, Items.oxide, 40));
             addRecipe(TantrosRecipes.metaglassAnnealing);
             addRecipe(TantrosRecipes.slagSurgeAnnealing);
-            addRecipe(TantrosRecipes.slagCooling);
+            addRecipe(TantrosRecipes.slagHeating, new OutputRules(0));
             craftEffect = TantrosFx.parallaxBubble;
             size = 3;
             envEnabled |= Env.underwater;

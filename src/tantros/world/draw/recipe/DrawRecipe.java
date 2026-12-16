@@ -6,6 +6,8 @@ import mindustry.entities.units.BuildPlan;
 import mindustry.type.LiquidStack;
 import mindustry.world.Block;
 import mindustry.world.draw.DrawBlock;
+import mindustry.world.draw.DrawHeatInput;
+import mindustry.world.draw.DrawHeatOutput;
 import mindustry.world.draw.DrawMulti;
 import tantros.type.Recipe;
 import tantros.world.draw.DrawIf;
@@ -37,6 +39,8 @@ public class DrawRecipe extends DrawIf {
                 }
             }
         }
+        if(recipe.output.heat > 0) drawBlocks.add(new DrawHeatOutput());
+        if(recipe.cost.heat > 0 || recipe.overheat > 0) drawBlocks.add(new DrawHeatInput());
         return new DrawMulti(drawBlocks);
     }
 
