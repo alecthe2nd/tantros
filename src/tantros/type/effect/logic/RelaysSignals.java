@@ -3,7 +3,9 @@ package tantros.type.effect.logic;
 import arc.math.geom.Point2;
 import arc.struct.Seq;
 import arc.util.Log;
+import mindustry.Vars;
 import mindustry.gen.Building;
+import mindustry.world.Tile;
 import tantros.type.blockConfig.StateNameHolder;
 import tantros.type.blockConfig.logic.*;
 import tantros.type.buildConfig.UpdateSignal;
@@ -76,23 +78,6 @@ public class RelaysSignals implements BlockEffect {
         final SignalGraphState graphState = build.getState(SignalGraphState.class, signalGraphConfig.graphStateName);
         if(input == null || output == null || beamLinks == null || nodeLinks == null || graphState == null) return;
 
-
-        nodeLinks.forEachAdded((link)->{
-            if(link instanceof BlockExtended.BuildExtended linkEx) {
-                SignalGraphState otherGraphState = linkEx.getState(SignalGraphState.class, signalGraphConfig.graphStateName);
-                if(otherGraphState == null) return;
-                graphState.merge(otherGraphState);
-                Log.info("merged");
-            }
-        });
-        nodeLinks.forEachRemoved((link)->{
-            if(link instanceof BlockExtended.BuildExtended linkEx) {
-                SignalGraphState otherGraphState = linkEx.getState(SignalGraphState.class, signalGraphConfig.graphStateName);
-                if(otherGraphState == null) return;
-                graphState.split(otherGraphState);
-            }
-        });
-
         if(input.dirty || graphState.dirty){
             input.doOperation(
                     (toPass, layer)->{
@@ -125,6 +110,28 @@ public class RelaysSignals implements BlockEffect {
     }
 
     @Override
+    public void updateAlways(BlockExtended.BuildExtended build) {
+        final NodeLinkState nodeLinks = build.getState(NodeLinkState.class, this.nodeLinkConfig.nodeLinkName);
+        final SignalGraphState graphState = build.getState(SignalGraphState.class, signalGraphConfig.graphStateName);
+        if(nodeLinks == null || graphState == null) return;
+        nodeLinks.forEachAdded((link)->{
+            if(link instanceof BlockExtended.BuildExtended linkEx) {
+                SignalGraphState otherGraphState = linkEx.getState(SignalGraphState.class, signalGraphConfig.graphStateName);
+                if(otherGraphState == null) return;
+                graphState.merge(otherGraphState);
+                Log.info("merged");
+            }
+        });
+        nodeLinks.forEachRemoved((link)->{
+            if(link instanceof BlockExtended.BuildExtended linkEx) {
+                SignalGraphState otherGraphState = linkEx.getState(SignalGraphState.class, signalGraphConfig.graphStateName);
+                if(otherGraphState == null) return;
+                graphState.split(otherGraphState);
+            }
+        });
+    }
+
+    @Override
     public void onPlace(BlockExtended.BuildExtended build) {
         final NodeLinkState nodeLinks = build.getState(NodeLinkState.class, this.nodeLinkConfig.nodeLinkName);
         final SignalGraphState graphState = build.getState(SignalGraphState.class, signalGraphConfig.graphStateName);
@@ -136,5 +143,25 @@ public class RelaysSignals implements BlockEffect {
                 graphState.merge(otherGraphState);
             }
         }, build);
+    }
+
+    @Override
+    public void onRemoved(BlockExtended.BuildExtended build) {
+        final NodeLinkState nodeLinks = build.getState(NodeLinkState.class, this.nodeLinkConfig.nodeLinkName);
+        final SignalGraphState graphState = build.getState(SignalGraphState.class, signalGraphConfig.graphStateName);
+        if(nodeLinks == null || graphState == null) return;
+        graphState.graph.remove(graphState.node);
+
+        for(int i = 0; i < nodeLinks.links.size; ++i) {
+            Tile other = Vars.world.tile(nodeLinks.links.get(i));
+            if (other != null && (other.build instanceof BlockExtended.BuildExtended ex)) {
+                final NodeLinkState otherNodeLinks = ex.getState(NodeLinkState.class, this.nodeLinkConfig.nodeLinkName);
+                if (otherNodeLinks != null) {
+                    otherNodeLinks.remove(build.pos());
+                }
+            }
+        }
+
+        nodeLinks.links.clear();
     }
 }

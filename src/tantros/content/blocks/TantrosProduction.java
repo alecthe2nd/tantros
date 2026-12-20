@@ -8,10 +8,7 @@ import mindustry.content.Liquids;
 import mindustry.entities.effect.MultiEffect;
 import mindustry.gen.Sounds;
 import mindustry.graphics.Pal;
-import mindustry.type.Category;
-import mindustry.type.ItemStack;
-import mindustry.type.Liquid;
-import mindustry.type.LiquidStack;
+import mindustry.type.*;
 import mindustry.world.Block;
 import mindustry.world.blocks.heat.HeatProducer;
 import mindustry.world.blocks.production.GenericCrafter;
@@ -31,6 +28,7 @@ import tantros.type.production.ProduceBoilerLiquid;
 import tantros.type.production.ProduceHeat;
 import tantros.world.blocks.production.ProductionBlock;
 import tantros.world.consumers.*;
+import tantros.world.draw.DrawHeatRegion;
 import tantros.world.draw.DrawIconOverride;
 import tantros.world.draw.DrawLight;
 import tantros.world.draw.DrawPress;
@@ -63,7 +61,10 @@ public class TantrosProduction {
             sealedElectricHeater,
             oxidizationHeater,
             simpleBoiler,
-            pneumaticPress
+            pneumaticPress,
+            crucible,
+
+            simpleCombustionBoiler
                     ;
 
     public static void load(){
@@ -421,6 +422,49 @@ public class TantrosProduction {
             schematicPriority = -5;
         }};
 
+        simpleCombustionBoiler = new ProductionBlock("simple-combustion-boiler"){{
+            requirements(Category.crafting, with(Items.copper, 30, Items.oxide, 20));
+
+            size = 2;
+            drawer = new DrawMultiExtended(
+                    new DrawRegion("-bottom"),
+                    new DrawLiquidTile(Liquids.water, 2f),
+                    new DrawBubbles(),
+                    new DrawParticles(){{
+                        color = TantrosLiquids.steam.color;
+                        reverse = true;
+                        particleSize = 2.7f;
+                        particles = 20;
+                        particleRad = 7.5f;
+                        particleLife = 60f;
+                    }},
+                    new DrawDefault(),
+                    new DrawWarmupRegion(){{
+                        color = new Color(1.0F, 0.4F, 0.4F, 0.8F);
+                        sinMag = 0.2f;
+                        sinScl = 60f;
+                    }},
+                    //new DrawHeatInputExtended(),
+                    new DrawPressureWarning()
+            );
+            squareSprite = false;
+
+            hasLiquids = true;
+            liquidCapacity = 40;
+            /*consume(new ConsumeHeat(
+                    new HeatConsumptionConfig(5, 6)
+            ));*/
+            consumeItem(TantrosItems.redcyst, 1);
+            consumeLiquids(LiquidStack.with(Liquids.water, 20f/60f));
+            ProduceBoilerLiquid p = new ProduceBoilerLiquid(new LiquidStack(TantrosLiquids.steam, 20f/60f));
+            p.config.pressureCapacity = 30;
+            produce(p);
+            effect(new PressureExplosionOnDestruction(10));
+
+            schematicPriority = -5;
+            productionTime = 30;
+        }};
+
         electrolysisChamber = new GenericCrafter("electrolysis-chamber"){{
             requirements(Category.crafting, with(Items.copper, 20, Items.metaglass, 30, Items.silicon, 15, Items.graphite, 20));
             size = 2;
@@ -503,5 +547,35 @@ public class TantrosProduction {
                     }}
             );
             }};
+
+        crucible = new RecipeCrafter("crucible"){{
+            requirements(Category.crafting, with(Items.titanium, 80, Items.tungsten, 40, Items.oxide, 40));
+            addRecipe(TantrosRecipes.surgeSmelting);
+            addRecipe(TantrosRecipes.carbideCarburization);
+            //craftEffect = TantrosFx.parallaxBubble;
+            size = 5;
+            envEnabled |= Env.underwater;
+            //envDisabled = Env.none;
+            itemCapacity = 30;
+            drawer = new DrawMultiExtended(
+                    new DrawRegion("-bottom"),
+                    new DrawCrucibleFlame(){{
+                        flameRad = 4;
+                        flameRadiusMag = 2.4f;
+                        circleSpace = 2;
+                        particleLife = 280;
+                        particleRad = 14;
+                        particleSize = 12;
+                        rotateScl = 3;
+                        particles = 60;
+                    }},
+                    new DrawDefault(),
+                    new DrawRecipes(this),
+                    new DrawHeatRegion("-heat-glow")
+            );
+            //fogRadius = 3;
+            //ambientSound = Sounds.loopSmelter;
+            //ambientSoundVolume = 0.12f;
+        }};
     }
 }

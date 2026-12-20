@@ -73,13 +73,13 @@ public class ProductionBlock extends BlockExtended {
 
     @Override
     public void setStats(){
+
+        stats.timePeriod = productionTime;
         super.setStats();
 
         for(Produce producer: producers){
             producer.display(stats, this);
         }
-
-        stats.timePeriod = productionTime;
         if((hasItems && itemCapacity > 0)){
             stats.add(Stat.productionTime, productionTime / 60f, StatUnit.seconds);
         }

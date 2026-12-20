@@ -15,7 +15,6 @@ public class TantrosRecipes {
             nothing,
             metaglassAnnealing,
             slagHeating,
-            surgeAnnealing,
             slagSurgeAnnealing,
             oilDecomposition,
             bluecystOilDecomposition,
@@ -30,7 +29,10 @@ public class TantrosRecipes {
             phaseWeaving,
             plastaniumCompressing,
             bluecystOilification,
-            redcystOilification
+            redcystOilification,
+            //crucible
+            surgeSmelting,
+            carbideCarburization
         ;
 
     public static void load(){
@@ -56,18 +58,6 @@ public class TantrosRecipes {
                     .withHeat(4)
             ;
             craftTime = 120;
-        }};
-
-        surgeAnnealing = new Recipe("surge-annealing"){{
-            cost = new Resource()
-                    .withItems(ItemStack.with(Items.copper, 3, Items.lead, 4, Items.titanium, 2, Items.silicon, 3))
-                    .withPower(4f);
-
-            output = new Resource()
-                    .withItems(new ItemStack(Items.surgeAlloy, 1))
-            ;
-            overheat = 5;
-            craftTime = 120f;
         }};
 
 
@@ -298,6 +288,36 @@ public class TantrosRecipes {
             ;
             craftTime = 20;
             ignoreLiquidFullness = true;
+        }};
+
+        //crucible
+        surgeSmelting = new Recipe("surge-smelting"){{
+            cost = new Resource()
+                    .withItems(ItemStack.with(Items.copper, 9, Items.lead, 12, Items.titanium, 6, Items.silicon, 9))
+                    .withHeat(30f)
+                    .withPower(4);
+
+            output = new Resource()
+                    .withItems(new ItemStack(Items.surgeAlloy, 3))
+            ;
+            overheat = 30;
+            maxEfficiency = 8;
+            craftTime = 120f;
+        }};
+
+        carbideCarburization = new Recipe("carbide-carburization"){{
+            cost = new Resource()
+                    .withItems(ItemStack.with(
+                            Items.tungsten, 6,
+                            Items.graphite, 9
+                    ))
+                    .withHeat(320f)
+                    .withPower(16);
+
+            output = new Resource()
+                    .withItems(new ItemStack(Items.carbide, 3))
+            ;
+            craftTime = 15f;
         }};
     }
 }

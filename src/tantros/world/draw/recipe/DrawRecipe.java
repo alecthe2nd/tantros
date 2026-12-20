@@ -30,7 +30,7 @@ public class DrawRecipe extends DrawIf {
     private DrawMulti init(){
         OutputRules rules = access.outputRules(recipe);
         Seq<DrawBlock> drawBlocks = new Seq<>();
-        drawBlocks.add(new DrawOptionalRegion(recipe.name));
+        drawBlocks.add(new DrawOptionalRegion("recipe-" + recipe.name));
         if(rules.liquidOutputDirs().any()){
             for(LiquidStack stack : recipe.output.liquids){
                 int side = rules.liquidOutputDirs().get(stack.liquid);

@@ -37,6 +37,11 @@ public class NodeLinkState implements LinkState {
     }
 
     @Override
+    public void onRemove(BlockExtended.BuildExtended build) {
+        LinkState.super.onRemove(build);
+    }
+
+    @Override
     public void update(BlockExtended ownerType, BlockExtended.BuildExtended build) {
         if (this.lastChange != Vars.world.tileChanges) {
             this.lastChange = Vars.world.tileChanges;
