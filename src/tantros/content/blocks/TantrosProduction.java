@@ -16,6 +16,7 @@ import mindustry.world.consumers.ConsumeLiquid;
 import mindustry.world.draw.*;
 import mindustry.world.meta.Attribute;
 import mindustry.world.meta.BlockGroup;
+import mindustry.world.meta.BuildVisibility;
 import mindustry.world.meta.Env;
 import tantros.content.TantrosFx;
 import tantros.content.world.TantrosItems;
@@ -386,7 +387,7 @@ public class TantrosProduction {
         };
 
         simpleBoiler = new ProductionBlock("simple-boiler"){{
-            requirements(Category.crafting, with(Items.copper, 30, Items.oxide, 20));
+            requirements(Category.crafting, BuildVisibility.sandboxOnly, with(Items.copper, 30, Items.oxide, 20));
 
             size = 2;
             drawer = new DrawMultiExtended(
