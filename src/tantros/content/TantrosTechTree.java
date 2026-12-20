@@ -115,23 +115,14 @@ public class TantrosTechTree {
             });
             TechTree.node(TantrosProduction.metaglassAnnealer, Seq.with(shallows), () -> {
                 TechTree.node(TantrosProduction.siliconPressureSmelter, Seq.with(polarEdge), () -> {
-
-                });
-                TechTree.node(TantrosProduction.simpleBoiler, Seq.with(deepChannels),() -> {
-                    TechTree.node(TantrosProduction.cystCombustionHeater, Seq.with(deepChannels), () -> {
-
-                        TechTree.node(TantrosProduction.hydrogenCatalysisHeater, Seq.with(never), () -> {
-
-                        });
+                    TechTree.node(TantrosProduction.graphiticDecomposer, Seq.with(never), () -> {
                     });
                 });
-                TechTree.node(TantrosProduction.graphiticDecomposer, Seq.with(never), () -> {
-                    TechTree.node(TantrosProduction.electrolysisChamber, Seq.with(never), () -> {
-
+                TechTree.node(TantrosProduction.simpleCombustionBoiler, Seq.with(deepChannels),() -> {
+                    TechTree.node(TantrosProduction.bulkFurnaceHeater, Seq.with(never), () -> {
                     });
-                    TechTree.node(TantrosSource.atmosphereIntakeTower, Seq.with(never), () -> {
-
-                    });
+                });
+                TechTree.node(TantrosProduction.crucible, Seq.with(never), () -> {
                 });
             });
             TechTree.node(TantrosDefense.copperBulkhead, Seq.with(copper, embark), () -> {
@@ -200,7 +191,10 @@ public class TantrosTechTree {
                             new Objectives.Research(TantrosProduction.siliconPressureSmelter)
                     ), () -> {
                         TechTree.nodeProduce(Items.silicon, () -> {
-                            TechTree.node(TantrosRecipes.surgeSmelting, Seq.with(titanium,never), () -> {
+                            TechTree.node(TantrosRecipes.slagSurgeAnnealing, Seq.with(
+                                    never,
+                                    new Objectives.Research(Liquids.slag)
+                            ), () -> {
                                 TechTree.nodeProduce(Items.surgeAlloy, () -> {
                                 });
                             });
@@ -217,12 +211,12 @@ public class TantrosTechTree {
                         });
                     });
                     TechTree.nodeProduce(Items.titanium, () -> {
-                        TechTree.nodeProduce(Items.thorium, () -> {
-                            TechTree.nodeProduce(Items.tungsten, () -> {
-                                TechTree.nodeProduce(Items.carbide, () -> {
+                        TechTree.nodeProduce(Items.tungsten, () -> {
+                            TechTree.nodeProduce(Items.carbide, () -> {
 
-                                });
                             });
+                        });
+                        TechTree.nodeProduce(Items.thorium, () -> {
                             TechTree.nodeProduce(Items.phaseFabric, () -> {
 
                             });

@@ -1,8 +1,11 @@
 package tantros.world.blocks.environment;
 
+import arc.Core;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Fill;
+import arc.graphics.g2d.TextureRegion;
+import arc.math.geom.Vec2;
 import arc.util.Tmp;
 import mindustry.Vars;
 import mindustry.editor.EditorTile;
@@ -18,6 +21,8 @@ public class DeepOreBlock extends OverlayFloor {
 
     public Item deepDrop;
     public Liquid deepWell;
+
+    public TextureRegion white;
 
     public DeepOreBlock(String name, Item ore, Liquid well) {
         super(name +
@@ -53,6 +58,12 @@ public class DeepOreBlock extends OverlayFloor {
     }
 
     @Override
+    public void load() {
+        super.load();
+        white = Core.atlas.find("tantros-white");
+    }
+
+    @Override
     public boolean updateRender(Tile tile) {
         return super.updateRender(tile);
     }
@@ -60,9 +71,13 @@ public class DeepOreBlock extends OverlayFloor {
     @Override
     public void drawBase(Tile tile) {
         if(tile instanceof EditorTile) {
+            tile.getHitbox(Tmp.r1);
             Draw.color(Color.darkGray);
-            Fill.rect(tile.getHitbox(Tmp.r1));
-            Draw.color();
+            Draw.alpha(0.5f);
+            Tmp.r1.getCenter(Tmp.v1);
+            Draw.alpha(1);
+            Draw.rect(white, Tmp.v1.x, Tmp.v1.y, Tmp.r1.width, Tmp.r1.height);
+            Draw.reset();
             super.drawBase(tile);
         }else{
             boolean revealed = TantrosVars.sonarTracking.get(Vars.player.team(), tile.worldx(), tile.worldy());
